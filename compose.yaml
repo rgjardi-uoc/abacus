@@ -1,0 +1,112 @@
+name: abacus-tfg4
+
+x-backend: &backend
+  restart: "no"
+  depends_on:
+    postgres:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/actuator/health/readiness"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+    start_period: 40s
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: demo_postgres
+      POSTGRES_DB: postgres
+      USERS_DB_PASSWORD: demo_users
+      WORKFORCE_DB_PASSWORD: demo_workforce
+      BUDGET_DB_PASSWORD: demo_budget
+      SCENARIO_DB_PASSWORD: demo_scenario
+    tmpfs:
+      - /var/lib/postgresql/data:rw,size=512m
+    volumes:
+      - ./infra/postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres && PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -U postgres -d postgres -tAc \"SELECT count(*) = 4 FROM pg_database WHERE datname IN ('users', 'workforce', 'budget', 'scenario')\" | grep -qx t"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  users:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: users
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/users
+      DB_USERNAME: abacus_users
+      DB_PASSWORD: demo_users
+    ports:
+      - "127.0.0.1:8081:8080"
+
+  workforce:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: workforce
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/workforce
+      DB_USERNAME: abacus_workforce
+      DB_PASSWORD: demo_workforce
+    ports:
+      - "127.0.0.1:8082:8080"
+
+  budget:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: budget
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/budget
+      DB_USERNAME: abacus_budget
+      DB_PASSWORD: demo_budget
+    ports:
+      - "127.0.0.1:8083:8080"
+
+  scenario:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: scenario
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/scenario
+      DB_USERNAME: abacus_scenario
+      DB_PASSWORD: demo_scenario
+    ports:
+      - "127.0.0.1:8084:8080"
+
+  frontend:
+    build:
+      context: frontend
+    depends_on:
+      users:
+        condition: service_healthy
+      workforce:
+        condition: service_healthy
+      budget:
+        condition: service_healthy
+      scenario:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s

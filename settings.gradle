@@ -1,0 +1,6 @@
+rootProject.name = 'abacus'
+
+['users', 'workforce', 'budget', 'scenario'].each { service ->
+    include service
+    project(":${service}").projectDir = file("backend/${service}")
+}

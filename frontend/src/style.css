@@ -1,0 +1,72 @@
+:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #19364f;
+  background: #f4f8fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 20rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.workspace {
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  min-height: 4.5rem;
+  padding: 1rem clamp(1.5rem, 5vw, 4.5rem);
+  color: #ffffff;
+  background: #19364f;
+  border-bottom: 0.25rem solid #087c85;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.main-content {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4.5rem);
+}
+
+.intro {
+  max-width: 50rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: #086c74;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.intro-copy {
+  max-width: 40rem;
+  margin: 1.25rem 0 0;
+  color: #476074;
+  font-size: 1.125rem;
+}
