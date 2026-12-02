@@ -45,6 +45,9 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/users
       DB_USERNAME: abacus_users
       DB_PASSWORD: demo_users
+      JWT_SECRET: abacus-demo-jwt-signing-secret-2026-32-bytes
+      INTERNAL_AUTH_TOKEN: abacus-demo-internal-authentication-2026
+      AUTH_TOKEN_TTL: PT30M
     ports:
       - "127.0.0.1:8081:8080"
 
@@ -59,6 +62,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/workforce
       DB_USERNAME: abacus_workforce
       DB_PASSWORD: demo_workforce
+      AUTH_INTROSPECTION_URL: http://users:8080/internal/auth/introspect
+      INTERNAL_AUTH_TOKEN: abacus-demo-internal-authentication-2026
     ports:
       - "127.0.0.1:8082:8080"
 
@@ -73,6 +78,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/budget
       DB_USERNAME: abacus_budget
       DB_PASSWORD: demo_budget
+      AUTH_INTROSPECTION_URL: http://users:8080/internal/auth/introspect
+      INTERNAL_AUTH_TOKEN: abacus-demo-internal-authentication-2026
     ports:
       - "127.0.0.1:8083:8080"
 
@@ -87,6 +94,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/scenario
       DB_USERNAME: abacus_scenario
       DB_PASSWORD: demo_scenario
+      AUTH_INTROSPECTION_URL: http://users:8080/internal/auth/introspect
+      INTERNAL_AUTH_TOKEN: abacus-demo-internal-authentication-2026
     ports:
       - "127.0.0.1:8084:8080"
 
