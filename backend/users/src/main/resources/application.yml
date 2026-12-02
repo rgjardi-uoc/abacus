@@ -3,6 +3,9 @@ spring:
     name: abacus-users
   main:
     banner-mode: "off"
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/users}
     username: ${DB_USERNAME:abacus_users}
@@ -39,3 +42,9 @@ logging:
   level:
     root: WARN
     com.abacus.users: INFO
+
+abacus:
+  auth:
+    jwt-secret: ${JWT_SECRET}
+    internal-auth-token: ${INTERNAL_AUTH_TOKEN}
+    token-ttl: ${AUTH_TOKEN_TTL:30m}
