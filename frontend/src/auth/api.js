@@ -6,6 +6,12 @@ const messages = {
   VALIDATION_ERROR: 'Revisa los campos indicados antes de continuar.',
   USER_NOT_FOUND: 'No se ha encontrado la cuenta. Actualiza el listado e inténtalo de nuevo.',
   LAST_ACTIVE_ADMIN: 'Debe quedar al menos un administrador activo.',
+  EMPLOYEE_NOT_FOUND: 'No se ha encontrado el empleado. Vuelve al listado y comprueba la ficha.',
+  DEPARTMENT_NOT_FOUND: 'No se ha encontrado el departamento. Actualiza el listado e inténtalo de nuevo.',
+  DEPARTMENT_CODE_EXISTS: 'Ya existe un departamento con ese código.',
+  DEPARTMENT_NAME_EXISTS: 'Ya existe un departamento con ese nombre.',
+  DEPARTMENT_INACTIVE: 'El departamento seleccionado está inactivo. Elige un departamento activo.',
+  DEPARTMENT_HAS_ACTIVE_EMPLOYEES: 'No se puede desactivar el departamento porque tiene empleados activos a fecha de hoy.',
   NETWORK_ERROR: 'No se ha podido conectar. Comprueba tu conexión e inténtalo de nuevo.',
   REQUEST_TIMEOUT: 'La operación está tardando demasiado. Inténtalo de nuevo.',
   UNKNOWN_ERROR: 'No se ha podido completar la operación. Inténtalo de nuevo más tarde.',
@@ -18,6 +24,17 @@ const invalidFields = {
   identifier: 'Introduce tu correo electrónico o nombre de usuario.',
   role: 'Selecciona un rol válido.',
   active: 'Selecciona un estado válido.',
+  code: 'Introduce un código de departamento de hasta 20 caracteres.',
+  name: 'Introduce un nombre de departamento de hasta 120 caracteres.',
+  firstName: 'Introduce un nombre de hasta 80 caracteres.',
+  lastName: 'Introduce unos apellidos de hasta 140 caracteres.',
+  departmentId: 'Selecciona un departamento válido.',
+  jobTitle: 'Introduce un puesto de hasta 100 caracteres.',
+  annualGrossSalary: 'Introduce un salario anual no negativo de hasta 9.999.999.999,99 €, con un máximo de dos decimales.',
+  annualSalarySupplements: 'Introduce unos complementos no negativos de hasta 9.999.999.999,99 €, con un máximo de dos decimales.',
+  workloadPercentage: 'Introduce una jornada entre el 0 % y el 100 %, con un máximo de dos decimales.',
+  hireDate: 'Introduce una fecha de incorporación válida.',
+  terminationDate: 'Introduce una fecha de baja igual o posterior a la incorporación.',
 }
 
 export class ApiError extends Error {
@@ -28,9 +45,7 @@ export class ApiError extends Error {
     this.status = status
     this.userMessage = messages[code] ?? messages.UNKNOWN_ERROR
     this.fieldErrors = {}
-    const fields = Array.isArray(fieldErrors)
-      ? fieldErrors.map((error) => error?.field)
-      : Object.keys(fieldErrors ?? {})
+    const fields = Object.keys(fieldErrors ?? {})
     for (const field of fields) {
       if (invalidFields[field]) this.fieldErrors[field] = invalidFields[field]
     }

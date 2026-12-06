@@ -25,28 +25,18 @@ public class UserJpaAdapter implements UserRepository {
     }
 
     @Override
-    public Optional<User> findByIdForUpdate(Long id) {
-        return repository.findLockedById(id).map(UserEntity::toDomain);
-    }
-
-    @Override
     public Optional<User> findByEmail(String email) {
         return repository.findByEmail(email).map(UserEntity::toDomain);
     }
 
     @Override
     public Optional<User> findByIdentifier(String identifier) {
-        return repository.findByIdentifier(identifier).map(UserEntity::toDomain);
+        return repository.findByEmailOrUsername(identifier, identifier).map(UserEntity::toDomain);
     }
 
     @Override
     public List<User> findAll() {
         return repository.findAllByOrderByIdAsc().stream().map(UserEntity::toDomain).toList();
-    }
-
-    @Override
-    public List<User> findAllForUpdate() {
-        return repository.findAllForUpdate().stream().map(UserEntity::toDomain).toList();
     }
 
     @Override

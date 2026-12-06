@@ -69,11 +69,9 @@ public class UserService implements UserUseCase {
             throw new UserException(UserError.VALIDATION_ERROR, "Invalid user role.",
                     Map.of("role", "Role is required."));
         }
-        List<User> lockedUsers = users.findAllForUpdate();
-        User existing = lockedUsers.stream().filter(user -> user.id().equals(id))
-                .findFirst().orElseThrow(UserService::userNotFound);
+        User existing = users.findById(id).orElseThrow(UserService::userNotFound);
         if (existing.active() && existing.role() == UserRole.ADMIN && (!active || role != UserRole.ADMIN)) {
-            long administratorCount = lockedUsers.stream()
+            long administratorCount = users.findAll().stream()
                     .filter(user -> user.active() && user.role() == UserRole.ADMIN).count();
             if (administratorCount == 1) {
                 throw new UserException(UserError.LAST_ACTIVE_ADMIN,

@@ -6,8 +6,8 @@ defineProps({ title: { type: String, required: true }, description: { type: Stri
   <div class="auth-layout">
     <section class="auth-intro" aria-label="Acerca de Abacus">
       <p class="eyebrow">Planificación de personal</p>
-      <h1>Las personas detrás de cada presupuesto.</h1>
-      <p>Un espacio para preparar los costes de tu plantilla y estudiar nuevas posibilidades.</p>
+      <h1>Abacus</h1>
+      <p>El espacio para preparar los costes de tu plantilla.</p>
     </section>
     <section class="panel auth-card" aria-labelledby="auth-title">
       <h2 id="auth-title">{{ title }}</h2>

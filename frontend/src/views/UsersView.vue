@@ -79,37 +79,40 @@ onMounted(loadUsers)
     <section v-if="selectedId !== null" class="panel edit-panel" aria-labelledby="edit-title">
       <h2 id="edit-title" ref="editHeading" tabindex="-1">Editar cuenta</h2>
       <form novalidate :aria-busy="saving" @submit.prevent="save">
-        <div class="form-grid">
-          <div class="field">
-            <label for="edit-name">Nombre y apellidos</label>
-            <input id="edit-name" v-model="form.fullName" autocomplete="name" maxlength="120" required
-              :aria-invalid="!!errors.fullName" :aria-describedby="errors.fullName ? 'edit-name-error' : undefined" />
-            <p v-if="errors.fullName" id="edit-name-error" class="field-error">{{ errors.fullName }}</p>
+        <fieldset :disabled="saving">
+          <legend class="sr-only">Datos de la cuenta</legend>
+          <div class="form-grid">
+            <div class="field">
+              <label for="edit-name">Nombre y apellidos</label>
+              <input id="edit-name" v-model="form.fullName" autocomplete="name" maxlength="120" required
+                :aria-invalid="!!errors.fullName" :aria-describedby="errors.fullName ? 'edit-name-error' : undefined" />
+              <p v-if="errors.fullName" id="edit-name-error" class="field-error">{{ errors.fullName }}</p>
+            </div>
+            <div class="field">
+              <label for="edit-email">Correo electrónico</label>
+              <input id="edit-email" v-model="form.email" type="email" autocomplete="email" maxlength="180" required
+                :aria-invalid="!!errors.email" :aria-describedby="errors.email ? 'edit-email-error' : undefined" />
+              <p v-if="errors.email" id="edit-email-error" class="field-error">{{ errors.email }}</p>
+            </div>
+            <div v-if="form.username" class="field">
+              <label for="edit-username">Usuario</label>
+              <input id="edit-username" :value="form.username" readonly aria-describedby="username-help" />
+              <p id="username-help" class="field-help">El nombre de usuario no se modifica desde esta pantalla.</p>
+            </div>
+            <div class="field">
+              <label for="edit-role">Perfil</label>
+              <select id="edit-role" v-model="form.role"><option value="RRHH">Recursos Humanos</option><option value="ADMIN">Administrador</option></select>
+            </div>
+            <div class="field checkbox-field">
+              <label for="edit-active"><input id="edit-active" v-model="form.active" type="checkbox" /> Cuenta activa</label>
+              <p class="field-help">Los cambios de perfil y las desactivaciones cierran las sesiones abiertas de esta cuenta.</p>
+            </div>
           </div>
-          <div class="field">
-            <label for="edit-email">Correo electrónico</label>
-            <input id="edit-email" v-model="form.email" type="email" autocomplete="email" maxlength="180" required
-              :aria-invalid="!!errors.email" :aria-describedby="errors.email ? 'edit-email-error' : undefined" />
-            <p v-if="errors.email" id="edit-email-error" class="field-error">{{ errors.email }}</p>
+          <div class="form-actions">
+            <button type="submit" class="button button-primary" :disabled="saving">{{ saving ? 'Guardando…' : 'Guardar cambios' }}</button>
+            <button type="button" class="button button-secondary" :disabled="saving" @click="cancelEdit">Cancelar</button>
           </div>
-          <div v-if="form.username" class="field">
-            <label for="edit-username">Usuario</label>
-            <input id="edit-username" :value="form.username" readonly aria-describedby="username-help" />
-            <p id="username-help" class="field-help">El nombre de usuario no se modifica desde esta pantalla.</p>
-          </div>
-          <div class="field">
-            <label for="edit-role">Perfil</label>
-            <select id="edit-role" v-model="form.role"><option value="RRHH">Recursos Humanos</option><option value="ADMIN">Administrador</option></select>
-          </div>
-          <div class="field checkbox-field">
-            <label for="edit-active"><input id="edit-active" v-model="form.active" type="checkbox" /> Cuenta activa</label>
-            <p class="field-help">Los cambios de perfil y las desactivaciones cierran las sesiones abiertas de esta cuenta.</p>
-          </div>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="button button-primary" :disabled="saving">{{ saving ? 'Guardando…' : 'Guardar cambios' }}</button>
-          <button type="button" class="button button-secondary" :disabled="saving" @click="cancelEdit">Cancelar</button>
-        </div>
+        </fieldset>
       </form>
     </section>
 

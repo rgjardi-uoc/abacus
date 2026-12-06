@@ -62,7 +62,7 @@ public class AuthenticationService implements AuthenticationUseCase {
         if (!matches || candidate.isEmpty()) {
             throw invalidCredentials();
         }
-        User user = users.findByIdForUpdate(candidate.get().id()).orElseThrow(AuthenticationService::invalidCredentials);
+        User user = candidate.get();
         if (!user.active()) {
             throw invalidCredentials();
         }

@@ -5,6 +5,9 @@ import LoginView from './views/LoginView.vue'
 import RegisterView from './views/RegisterView.vue'
 import HomeView from './views/HomeView.vue'
 import UsersView from './views/UsersView.vue'
+import EmployeesView from './views/EmployeesView.vue'
+import EmployeeView from './views/EmployeeView.vue'
+import DepartmentsView from './views/DepartmentsView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -12,6 +15,10 @@ const router = createRouter({
     { path: '/acceso', name: 'login', component: LoginView, meta: { title: 'Iniciar sesión' } },
     { path: '/registro', name: 'register', component: RegisterView, meta: { title: 'Crear cuenta' } },
     { path: '/', name: 'home', component: HomeView, meta: { requiresAuth: true, title: 'Inicio' } },
+    { path: '/empleados', name: 'employees', component: EmployeesView, meta: { requiresAuth: true, title: 'Empleados' } },
+    { path: '/empleados/nuevo', name: 'employee-create', component: EmployeeView, meta: { requiresAuth: true, title: 'Nuevo empleado' } },
+    { path: '/empleados/:id', name: 'employee-detail', component: EmployeeView, meta: { requiresAuth: true, title: 'Ficha de empleado' } },
+    { path: '/departamentos', name: 'departments', component: DepartmentsView, meta: { requiresAuth: true, title: 'Departamentos' } },
     { path: '/administracion/usuarios', name: 'users', component: UsersView, meta: { requiresAuth: true, admin: true, title: 'Usuarios' } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
@@ -19,13 +26,17 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
+  const sessionWasReady = auth.state.ready
   await auth.initialize()
   if (to.meta.requiresAuth) {
     if (!auth.state.accessToken) return { name: 'login' }
-    try { await auth.verify() }
-    catch (error) {
-      if (auth.state.accessToken) auth.clear(errorText(error))
-      return { name: 'login' }
+    if (sessionWasReady) {
+      const token = auth.state.accessToken
+      try { await auth.verify() }
+      catch (error) {
+        if (auth.state.accessToken === token) auth.clear(errorText(error))
+        return { name: 'login' }
+      }
     }
     if (to.meta.admin && auth.state.user?.role !== 'ADMIN') {
       auth.state.notice = 'La administración de usuarios está reservada a los administradores.'

@@ -3,7 +3,6 @@ package com.abacus.users.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -76,7 +75,9 @@ class UserServiceTest {
 
     @Test
     void lastActiveAdministratorCannotBeDemotedOrDisabled() {
-        when(users.findAllForUpdate()).thenReturn(List.of(user(1L, UserRole.ADMIN, true)));
+        User existing = user(1L, UserRole.ADMIN, true);
+        when(users.findById(1L)).thenReturn(Optional.of(existing));
+        when(users.findAll()).thenReturn(List.of(existing));
 
         assertThatThrownBy(() -> service.updateUser(1L, "Admin", "admin@abacus.test", UserRole.RRHH, true))
                 .isInstanceOfSatisfying(UserException.class,
@@ -90,7 +91,7 @@ class UserServiceTest {
     @Test
     void roleChangesRevokeAllSessionsAndPreserveUsername() {
         User existing = user(2L, UserRole.RRHH, true);
-        when(users.findAllForUpdate()).thenReturn(List.of(user(1L, UserRole.ADMIN, true), existing));
+        when(users.findById(2L)).thenReturn(Optional.of(existing));
         when(users.findByEmail("updated@abacus.test")).thenReturn(Optional.empty());
         when(users.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -103,7 +104,7 @@ class UserServiceTest {
     @Test
     void changingOnlyPersonalDetailsKeepsExistingSessions() {
         User existing = user(2L, UserRole.RRHH, true);
-        when(users.findAllForUpdate()).thenReturn(List.of(existing));
+        when(users.findById(2L)).thenReturn(Optional.of(existing));
         when(users.findByEmail("updated@abacus.test")).thenReturn(Optional.empty());
         when(users.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
