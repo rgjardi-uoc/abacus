@@ -1,7 +1,7 @@
 CREATE TABLE departments (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    code VARCHAR(20) NOT NULL UNIQUE CHECK (btrim(code) <> ''),
-    name VARCHAR(120) NOT NULL UNIQUE CHECK (btrim(name) <> ''),
+    code VARCHAR(20) NOT NULL CHECK (btrim(code) <> ''),
+    name VARCHAR(120) NOT NULL CHECK (btrim(name) <> ''),
     is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 

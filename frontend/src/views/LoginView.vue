@@ -61,6 +61,6 @@ async function submit() {
       </div>
       <button class="button button-primary button-full" :disabled="submitting">{{ submitting ? 'Accediendo…' : 'Entrar' }}</button>
     </form>
-    <p class="auth-switch">¿Todavía no tienes cuenta? <RouterLink to="/registro">Crear cuenta</RouterLink></p>
+    <p class="auth-switch"><RouterLink to="/registro">Crear cuenta</RouterLink></p>
   </AuthLayout>
 </template>

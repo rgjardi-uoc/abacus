@@ -34,6 +34,8 @@ async function logout() {
     <div v-if="auth.state.user && route.meta.requiresAuth" class="app-layout">
       <nav class="sidebar" aria-label="Navegación principal">
         <RouterLink to="/" exact-active-class="is-active">Inicio</RouterLink>
+        <RouterLink to="/empleados" active-class="is-active">Empleados</RouterLink>
+        <RouterLink to="/departamentos" active-class="is-active">Departamentos</RouterLink>
         <RouterLink v-if="auth.state.user.role === 'ADMIN'" to="/administracion/usuarios"
           active-class="is-active">Administración</RouterLink>
       </nav>

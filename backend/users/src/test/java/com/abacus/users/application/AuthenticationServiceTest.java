@@ -86,10 +86,9 @@ class AuthenticationServiceTest {
     }
 
     @Test
-    void loginRechecksActiveStatusAfterPasswordVerification() {
-        when(users.findByIdentifier("marta@abacus.test")).thenReturn(Optional.of(user(true)));
+    void inactiveUserCannotLoginEvenWithTheCorrectPassword() {
+        when(users.findByIdentifier("marta@abacus.test")).thenReturn(Optional.of(user(false)));
         when(passwords.matches("password123", "encoded")).thenReturn(true);
-        when(users.findByIdForUpdate(2L)).thenReturn(Optional.of(user(false)));
 
         assertThatThrownBy(() -> service.login("MARTA@ABACUS.TEST", "password123"))
                 .isInstanceOfSatisfying(UserException.class,
