@@ -78,6 +78,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/budget
       DB_USERNAME: abacus_budget
       DB_PASSWORD: demo_budget
+      WORKFORCE_BASE_URL: http://workforce:8080
       AUTH_INTROSPECTION_URL: http://users:8080/internal/auth/introspect
       INTERNAL_AUTH_TOKEN: abacus-demo-internal-authentication-2026
     ports:

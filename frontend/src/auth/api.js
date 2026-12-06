@@ -12,6 +12,12 @@ const messages = {
   DEPARTMENT_NAME_EXISTS: 'Ya existe un departamento con ese nombre.',
   DEPARTMENT_INACTIVE: 'El departamento seleccionado está inactivo. Elige un departamento activo.',
   DEPARTMENT_HAS_ACTIVE_EMPLOYEES: 'No se puede desactivar el departamento porque tiene empleados activos a fecha de hoy.',
+  BUDGET_NOT_FOUND: 'No se ha encontrado el presupuesto. Vuelve al listado y comprueba el ejercicio.',
+  BUDGET_YEAR_EXISTS: 'Ya existe un presupuesto para ese ejercicio. Puedes consultarlo en el listado.',
+  NO_EMPLOYEES_FOR_YEAR: 'No hay empleados con actividad durante ese ejercicio. No se ha creado un presupuesto vacío.',
+  COST_SETTINGS_NOT_CONFIGURED: 'No se ha configurado la cotización empresarial. Un administrador debe revisar la configuración de costes.',
+  COST_TOTAL_TOO_LARGE: 'El coste calculado supera el importe máximo admitido. Revisa los datos de personal.',
+  WORKFORCE_UNAVAILABLE: 'No se ha podido consultar el servicio de personal. Inténtalo de nuevo.',
   NETWORK_ERROR: 'No se ha podido conectar. Comprueba tu conexión e inténtalo de nuevo.',
   REQUEST_TIMEOUT: 'La operación está tardando demasiado. Inténtalo de nuevo.',
   UNKNOWN_ERROR: 'No se ha podido completar la operación. Inténtalo de nuevo más tarde.',
@@ -35,6 +41,9 @@ const invalidFields = {
   workloadPercentage: 'Introduce una jornada entre el 0 % y el 100 %, con un máximo de dos decimales.',
   hireDate: 'Introduce una fecha de incorporación válida.',
   terminationDate: 'Introduce una fecha de baja igual o posterior a la incorporación.',
+  budgetYear: 'Introduce un ejercicio entero entre 1 y 999999999.',
+  annualCostLimit: 'Introduce un límite mayor que 0 y de hasta 999.999.999.999,99 €, con un máximo de dos decimales.',
+  employerContributionPercentage: 'Introduce una cotización entre el 0 % y el 100 %, con un máximo de dos decimales.',
 }
 
 export class ApiError extends Error {

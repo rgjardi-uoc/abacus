@@ -1,10 +1,11 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { auth } from '../auth/session.js'
 import { errorText } from '../auth/api.js'
 import { employeeQuery, formatMoney, formatPercentage, statusLabels } from '../workforce/forms.js'
 
+const router = useRouter()
 const employees = ref([])
 const departments = ref([])
 const filters = reactive({ search: '', departmentId: '', status: '' })
@@ -48,7 +49,7 @@ onMounted(initialize)
   <section aria-labelledby="employees-title">
     <div class="page-heading">
       <div><p class="eyebrow">Personal</p><h1 id="employees-title">Empleados</h1></div>
-      <RouterLink class="button button-primary" to="/empleados/nuevo">Nuevo empleado</RouterLink>
+      <button type="button" class="button button-primary" @click="router.push({ name: 'employee-create' })">Nuevo empleado</button>
     </div>
     <p class="page-description">Consulta la plantilla y sus datos laborales, incluidas las incorporaciones previstas y las bajas.</p>
     <form class="panel filters-panel" role="search" aria-label="Buscar empleados" @submit.prevent="load">
@@ -91,7 +92,7 @@ onMounted(initialize)
             <td class="numeric-cell">{{ formatMoney(employee.annualGrossSalary) }}</td>
             <td class="numeric-cell">{{ formatPercentage(employee.workloadPercentage) }}</td>
             <td><span class="status-badge" :class="{ inactive: employee.status === 'TERMINATED', upcoming: employee.status === 'UPCOMING' }">{{ statusLabels[employee.status] }}</span></td>
-            <td><RouterLink class="button button-small button-secondary" :to="`/empleados/${employee.id}`" :aria-label="`Ver ficha de ${employee.firstName} ${employee.lastName}`">Ver ficha</RouterLink></td>
+            <td><button type="button" class="button button-small button-secondary" :aria-label="`Ver ficha de ${employee.firstName} ${employee.lastName}`" @click="router.push({ name: 'employee-detail', params: { id: employee.id } })">Ver ficha</button></td>
           </tr></tbody>
         </table>
       </div>
