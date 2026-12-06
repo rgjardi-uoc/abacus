@@ -1,6 +1,6 @@
 <script setup>
-import { nextTick, reactive, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { nextTick, onBeforeUnmount, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import AuthLayout from '../components/AuthLayout.vue'
 import { errorText, request } from '../auth/api.js'
 import { passwordError, profileErrors } from '../auth/validation.js'
@@ -11,6 +11,20 @@ const errors = ref({})
 const errorMessage = ref('')
 const submitting = ref(false)
 const showPassword = ref(false)
+let active = true
+
+function clearForm() {
+  Object.assign(form, { fullName: '', email: '', password: '', confirmation: '' })
+  errors.value = {}
+  errorMessage.value = ''
+  showPassword.value = false
+}
+
+function goBack() {
+  if (submitting.value) return
+  clearForm()
+  router.push({ name: 'login' })
+}
 
 async function submit() {
   if (submitting.value) return
@@ -28,15 +42,19 @@ async function submit() {
   try {
     const email = form.email.trim().toLowerCase()
     await request('/api/users/register', { method: 'POST', body: { fullName: form.fullName.trim(), email, password: form.password } })
+    if (!active) return
     form.password = ''
     form.confirmation = ''
     await router.replace({ name: 'login', query: { email, registered: '1' } })
   } catch (error) {
+    if (!active) return
     errorMessage.value = errorText(error)
     errors.value = error.fieldErrors ?? {}
     if (error.code === 'EMAIL_ALREADY_EXISTS') errors.value.email = errorText(error)
-  } finally { submitting.value = false }
+  } finally { if (active) submitting.value = false }
 }
+
+onBeforeUnmount(() => { active = false; clearForm() })
 </script>
 
 <template>
@@ -75,6 +93,8 @@ async function submit() {
       </div>
       <button class="button button-primary button-full" :disabled="submitting">{{ submitting ? 'Creando cuenta…' : 'Crear cuenta' }}</button>
     </form>
-    <p class="auth-switch">¿Ya tienes cuenta? <RouterLink to="/acceso">Iniciar sesión</RouterLink></p>
+    <div class="page-actions">
+      <button type="button" class="button button-secondary" :disabled="submitting" @click="goBack">Volver</button>
+    </div>
   </AuthLayout>
 </template>

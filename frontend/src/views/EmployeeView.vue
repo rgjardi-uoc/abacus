@@ -1,10 +1,10 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import FieldInput from '../components/FieldInput.vue'
 import { auth } from '../auth/session.js'
 import { errorText } from '../auth/api.js'
-import { employeeErrors, employeePayload, statusLabels } from '../workforce/forms.js'
+import { employeeErrors, employeePayload, formatMoney, formatPercentage } from '../workforce/forms.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -17,11 +17,39 @@ const loadFailed = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
 const errors = ref({})
+const estimate = ref(null)
+const estimateLoading = ref(false)
+const estimateError = ref('')
+const employeeEstimate = computed(() => estimate.value?.employees.find((item) => item.employeeId === employee.value?.id))
 const emptyForm = () => ({ firstName: '', lastName: '', departmentId: '', jobTitle: '', annualGrossSalary: '', annualSalarySupplements: '0', workloadPercentage: '100', hireDate: '', terminationDate: '' })
 const form = reactive(emptyForm())
 const departmentOptions = computed(() => departments.value.filter((department) => department.active || department.id === employee.value?.departmentId))
 const noActiveDepartments = computed(() => !editing.value && !departments.value.some((department) => department.active))
 let requestVersion = 0
+let estimateVersion = 0
+
+function resetState() {
+  requestVersion += 1
+  estimateVersion += 1
+  employee.value = null
+  departments.value = []
+  loading.value = false
+  saving.value = false
+  loadFailed.value = false
+  errors.value = {}
+  errorMessage.value = ''
+  successMessage.value = ''
+  estimate.value = null
+  estimateLoading.value = false
+  estimateError.value = ''
+  Object.assign(form, emptyForm())
+}
+
+function returnToList() {
+  if (saving.value) return
+  resetState()
+  router.push('/empleados')
+}
 
 function populate(data) {
   employee.value = data
@@ -33,14 +61,9 @@ function populate(data) {
 }
 
 async function load() {
-  const version = ++requestVersion
+  resetState()
+  const version = requestVersion
   loading.value = true
-  loadFailed.value = false
-  errorMessage.value = ''
-  successMessage.value = ''
-  errors.value = {}
-  employee.value = null
-  Object.assign(form, emptyForm())
   try {
     const [availableDepartments, data] = await Promise.all([
       auth.authorizedRequest('/api/workforce/departments'),
@@ -49,6 +72,7 @@ async function load() {
     if (version !== requestVersion) return
     departments.value = availableDepartments
     if (data) populate(data)
+    if (data) loadEstimate(version)
     if (route.query.created === '1') successMessage.value = 'El empleado se ha creado correctamente.'
   } catch (error) {
     if (version === requestVersion) {
@@ -58,6 +82,19 @@ async function load() {
   } finally {
     if (version === requestVersion) loading.value = false
   }
+}
+
+async function loadEstimate(version = requestVersion) {
+  const currentEstimate = ++estimateVersion
+  estimateLoading.value = true
+  estimateError.value = ''
+  estimate.value = null
+  try {
+    const data = await auth.authorizedRequest('/api/budgets/current-costs')
+    if (version === requestVersion && currentEstimate === estimateVersion) estimate.value = data
+  } catch (error) {
+    if (version === requestVersion && currentEstimate === estimateVersion) estimateError.value = errorText(error)
+  } finally { if (version === requestVersion && currentEstimate === estimateVersion) estimateLoading.value = false }
 }
 
 async function save() {
@@ -82,35 +119,42 @@ async function save() {
     if (wasEditing) {
       populate(data)
       successMessage.value = 'Los datos del empleado se han guardado.'
+      loadEstimate(version)
     } else await router.replace({ name: 'employee-detail', params: { id: data.id }, query: { created: '1' } })
   } catch (error) {
     if (version !== requestVersion) return
     errorMessage.value = errorText(error)
     errors.value = error.fieldErrors ?? {}
     if (error.code === 'DEPARTMENT_INACTIVE') errors.value.departmentId = errorText(error)
-  } finally { saving.value = false }
+  } finally { if (version === requestVersion) saving.value = false }
 }
 
 watch(() => route.params.id, load, { immediate: true })
-onBeforeUnmount(() => { requestVersion += 1 })
+onBeforeUnmount(resetState)
 </script>
 
 <template>
   <section aria-labelledby="employee-title">
-    <RouterLink class="back-link" to="/empleados">Volver al listado de empleados</RouterLink>
     <div class="page-heading">
       <div><p class="eyebrow">Personal</p><h1 id="employee-title">{{ editing ? 'Ficha de empleado' : 'Nuevo empleado' }}</h1></div>
-      <span v-if="employee" class="status-badge" :class="{ inactive: employee.status === 'TERMINATED', upcoming: employee.status === 'UPCOMING' }">{{ statusLabels[employee.status] }}</span>
     </div>
     <p class="page-description">{{ employee ? `ID ${employee.id}. ` : '' }}El salario y los complementos se indican como importes brutos anuales para una jornada del 100 %.</p>
     <p v-if="loading" class="notice" role="status">Cargando ficha…</p>
     <p v-if="errorMessage" class="notice notice-error" role="alert">{{ errorMessage }}</p>
     <p v-if="successMessage" class="notice notice-success" role="status">{{ successMessage }}</p>
+    <section v-if="employee" class="panel estimate-panel" aria-labelledby="employee-estimate-title" :aria-busy="estimateLoading">
+      <h2 id="employee-estimate-title">Coste estimado del ejercicio actual</h2>
+      <p v-if="estimateLoading" role="status">Actualizando estimación…</p>
+      <template v-else-if="estimate">
+        <p class="estimate-amount">{{ formatMoney(employeeEstimate?.totalAnnualCost ?? 0) }} <span class="muted">en {{ estimate.budgetYear }}</span></p>
+        <p class="field-help">Según los últimos datos guardados, las fechas de actividad del ejercicio y la cotización actual del {{ formatPercentage(estimate.employerContributionPercentage) }}. Los presupuestos existentes conservan sus propios importes.</p>
+      </template>
+      <div v-if="estimateError" class="notice notice-error" role="alert"><p>No se ha podido actualizar la estimación. {{ estimateError }}</p><button class="button button-small button-secondary" :disabled="estimateLoading" @click="loadEstimate()">Volver a consultar la estimación</button></div>
+    </section>
     <button v-if="loadFailed" class="button button-secondary" @click="load">Volver a cargar</button>
     <div v-else-if="!loading && noActiveDepartments" class="panel empty-panel">
       <h2>Necesitas un departamento activo</h2>
-      <p>Antes de incorporar un empleado, crea o activa el departamento al que pertenecerá.</p>
-      <RouterLink class="button button-primary" to="/departamentos">Ir a departamentos</RouterLink>
+      <p>Antes de incorporar un empleado, crea o activa el departamento al que pertenecerá desde Departamentos en el menú.</p>
     </div>
     <form v-else-if="!loading" class="panel employee-form" novalidate :aria-busy="saving" @submit.prevent="save">
       <fieldset :disabled="saving">
@@ -140,9 +184,11 @@ onBeforeUnmount(() => { requestVersion += 1 })
         </div>
         <div class="form-actions">
           <button class="button button-primary" :disabled="saving">{{ saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Guardar empleado' }}</button>
-          <button type="button" class="button button-secondary" :disabled="saving" @click="router.push('/empleados')">Cancelar</button>
         </div>
       </fieldset>
     </form>
+    <div class="page-actions">
+      <button type="button" class="button button-secondary" :disabled="saving" @click="returnToList">Volver</button>
+    </div>
   </section>
 </template>

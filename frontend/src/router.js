@@ -5,9 +5,15 @@ import LoginView from './views/LoginView.vue'
 import RegisterView from './views/RegisterView.vue'
 import HomeView from './views/HomeView.vue'
 import UsersView from './views/UsersView.vue'
+import UserView from './views/UserView.vue'
 import EmployeesView from './views/EmployeesView.vue'
 import EmployeeView from './views/EmployeeView.vue'
 import DepartmentsView from './views/DepartmentsView.vue'
+import DepartmentView from './views/DepartmentView.vue'
+import BudgetsView from './views/BudgetsView.vue'
+import BudgetCreateView from './views/BudgetCreateView.vue'
+import BudgetView from './views/BudgetView.vue'
+import CostSettingsView from './views/CostSettingsView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -19,7 +25,14 @@ const router = createRouter({
     { path: '/empleados/nuevo', name: 'employee-create', component: EmployeeView, meta: { requiresAuth: true, title: 'Nuevo empleado' } },
     { path: '/empleados/:id', name: 'employee-detail', component: EmployeeView, meta: { requiresAuth: true, title: 'Ficha de empleado' } },
     { path: '/departamentos', name: 'departments', component: DepartmentsView, meta: { requiresAuth: true, title: 'Departamentos' } },
+    { path: '/departamentos/nuevo', name: 'department-create', component: DepartmentView, meta: { requiresAuth: true, title: 'Nuevo departamento' } },
+    { path: '/departamentos/:id', name: 'department-detail', component: DepartmentView, meta: { requiresAuth: true, title: 'Detalle del departamento' } },
+    { path: '/presupuestos', name: 'budgets', component: BudgetsView, meta: { requiresAuth: true, title: 'Presupuestos' } },
+    { path: '/presupuestos/nuevo', name: 'budget-create', component: BudgetCreateView, meta: { requiresAuth: true, title: 'Crear presupuesto' } },
+    { path: '/presupuestos/:id', name: 'budget-detail', component: BudgetView, meta: { requiresAuth: true, title: 'Detalle de presupuesto' } },
+    { path: '/administracion/costes', name: 'cost-settings', component: CostSettingsView, meta: { requiresAuth: true, admin: true, title: 'Configuración de costes' } },
     { path: '/administracion/usuarios', name: 'users', component: UsersView, meta: { requiresAuth: true, admin: true, title: 'Usuarios' } },
+    { path: '/administracion/usuarios/:id', name: 'user-detail', component: UserView, meta: { requiresAuth: true, admin: true, title: 'Editar cuenta' } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior: () => ({ top: 0 }),
@@ -39,7 +52,7 @@ router.beforeEach(async (to) => {
       }
     }
     if (to.meta.admin && auth.state.user?.role !== 'ADMIN') {
-      auth.state.notice = 'La administración de usuarios está reservada a los administradores.'
+      auth.state.notice = 'La administración está reservada a los administradores.'
       return { name: 'home' }
     }
   } else if (auth.state.user) return { name: 'home' }

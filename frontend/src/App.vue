@@ -22,7 +22,7 @@ async function logout() {
 <template>
   <div class="workspace">
     <header class="app-header">
-      <RouterLink class="brand" to="/" aria-label="Abacus, inicio">ABACUS</RouterLink>
+      <span class="brand">ABACUS</span>
       <div v-if="auth.state.user" class="header-account">
         <span>{{ auth.state.user.fullName }}</span>
         <button class="button button-header" :disabled="signingOut" @click="logout">
@@ -34,10 +34,12 @@ async function logout() {
     <div v-if="auth.state.user && route.meta.requiresAuth" class="app-layout">
       <nav class="sidebar" aria-label="Navegación principal">
         <RouterLink to="/" exact-active-class="is-active">Inicio</RouterLink>
-        <RouterLink to="/empleados" active-class="is-active">Empleados</RouterLink>
-        <RouterLink to="/departamentos" active-class="is-active">Departamentos</RouterLink>
+        <RouterLink to="/empleados" :class="{ 'is-active': route.path.startsWith('/empleados') }">Empleados</RouterLink>
+        <RouterLink to="/departamentos" :class="{ 'is-active': route.path.startsWith('/departamentos') }">Departamentos</RouterLink>
+        <RouterLink to="/presupuestos" :class="{ 'is-active': route.path.startsWith('/presupuestos') }">Presupuestos</RouterLink>
         <RouterLink v-if="auth.state.user.role === 'ADMIN'" to="/administracion/usuarios"
-          active-class="is-active">Administración</RouterLink>
+          :class="{ 'is-active': route.path.startsWith('/administracion/usuarios') }">Administración</RouterLink>
+        <RouterLink v-if="auth.state.user.role === 'ADMIN'" to="/administracion/costes" active-class="is-active">Configuración de costes</RouterLink>
       </nav>
       <main id="main-content" class="main-content"><RouterView /></main>
     </div>

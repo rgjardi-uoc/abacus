@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, reactive, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AuthLayout from '../components/AuthLayout.vue'
 import { auth } from '../auth/session.js'
 import { errorText } from '../auth/api.js'
@@ -12,6 +12,15 @@ const errors = ref({})
 const errorMessage = ref('')
 const submitting = ref(false)
 const showPassword = ref(false)
+
+function openRegistration() {
+  if (submitting.value) return
+  Object.assign(form, { identifier: '', password: '' })
+  errors.value = {}
+  errorMessage.value = ''
+  showPassword.value = false
+  router.push({ name: 'register' })
+}
 
 async function submit() {
   if (submitting.value) return
@@ -61,6 +70,6 @@ async function submit() {
       </div>
       <button class="button button-primary button-full" :disabled="submitting">{{ submitting ? 'Accediendo…' : 'Entrar' }}</button>
     </form>
-    <p class="auth-switch"><RouterLink to="/registro">Crear cuenta</RouterLink></p>
+    <div class="auth-switch"><button type="button" class="button button-secondary" :disabled="submitting" @click="openRegistration">Crear cuenta</button></div>
   </AuthLayout>
 </template>
