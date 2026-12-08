@@ -1,6 +1,20 @@
 plugins {
     id 'base'
+    id 'org.sonarqube' version '7.6.0.18749'
     id 'org.springframework.boot' version '3.5.16' apply false
+}
+
+sonar {
+    properties {
+        property 'sonar.host.url', 'https://sonarcloud.io'
+        property 'sonar.organization', 'rgjardi-uoc'
+        property 'sonar.projectKey', 'rgjardi-uoc_abacus'
+        property 'sonar.sourceEncoding', 'UTF-8'
+        property 'sonar.sources', 'frontend/src'
+        property 'sonar.tests', fileTree(dir: 'frontend/src', include: '**/*.test.js').files
+        property 'sonar.exclusions', 'frontend/src/**/*.test.js'
+        property 'sonar.javascript.lcov.reportPaths', 'frontend/coverage/lcov.info'
+    }
 }
 
 allprojects {
@@ -10,6 +24,7 @@ allprojects {
 
 subprojects {
     apply plugin: 'java'
+    apply plugin: 'jacoco'
     apply plugin: 'org.springframework.boot'
 
     repositories {
@@ -19,6 +34,17 @@ subprojects {
     java {
         toolchain {
             languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+
+    jacoco {
+        toolVersion = '0.8.16'
+    }
+
+    sonar {
+        properties {
+            property 'sonar.coverage.jacoco.xmlReportPaths',
+                    layout.buildDirectory.file('reports/jacoco/test/jacocoTestReport.xml').get().asFile
         }
     }
 
@@ -41,6 +67,17 @@ subprojects {
 
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
+        finalizedBy tasks.named('jacocoTestReport')
+    }
+
+    tasks.named('jacocoTestReport') {
+        dependsOn tasks.named('test')
+        reports {
+            xml.required = true
+            xml.outputLocation = layout.buildDirectory.file('reports/jacoco/test/jacocoTestReport.xml')
+            html.required = true
+            csv.required = false
+        }
     }
 
     tasks.named('bootJar') {
