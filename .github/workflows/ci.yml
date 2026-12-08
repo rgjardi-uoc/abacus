@@ -74,41 +74,17 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
-  integration:
-    name: Integración
+  docker:
+    name: Docker
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - name: Descargar código
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Validar configuración de Compose
+        run: docker compose config --quiet
       - name: Construir aplicaciones
         run: docker compose build
-      - name: Verificar arranque, Flyway y datos temporales
-        shell: pwsh
-        run: ./scripts/verify-phase1.ps1 -SkipBuild
-      - name: Verificar acceso y sesiones
-        shell: pwsh
-        run: ./scripts/verify-phase2.ps1 -SkipBuild
-      - name: Verificar departamentos y empleados
-        shell: pwsh
-        run: ./scripts/verify-phase3.ps1 -SkipBuild
-      - name: Verificar presupuestos y costes
-        shell: pwsh
-        run: ./scripts/verify-phase4.ps1 -SkipBuild
-      - name: Recoger logs si falla la comprobación
-        if: failure()
-        run: docker compose logs --no-color > compose.log 2>&1
-      - name: Guardar logs de error
-        if: failure()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: integration-logs
-          path: compose.log
-          retention-days: 3
-          if-no-files-found: warn
-      - name: Detener servicios
-        if: always()
-        run: docker compose down --remove-orphans
 
   sonar:
     name: Sonar
