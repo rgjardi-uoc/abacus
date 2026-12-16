@@ -26,6 +26,9 @@ public class BudgetEntity {
     @Column(name = "budget_year", nullable = false)
     private int budgetYear;
 
+    @Column(length = 150)
+    private String description;
+
     @Column(name = "annual_cost_limit", nullable = false, precision = 14, scale = 2)
     private BigDecimal annualCostLimit;
 
@@ -52,6 +55,7 @@ public class BudgetEntity {
         BudgetEntity entity = new BudgetEntity();
         entity.id = budget.id();
         entity.budgetYear = budget.budgetYear();
+        entity.description = budget.description();
         entity.annualCostLimit = budget.annualCostLimit();
         entity.appliedEmployerContributionPercentage = budget.appliedEmployerContributionPercentage();
         entity.totalAnnualCost = budget.totalAnnualCost();
@@ -63,6 +67,6 @@ public class BudgetEntity {
 
     Budget toDomain() {
         return new Budget(id, budgetYear, annualCostLimit, appliedEmployerContributionPercentage, totalAnnualCost,
-                createdByUserId, createdAt, lines.stream().map(BudgetLineEntity::toDomain).toList());
+                createdByUserId, createdAt, lines.stream().map(BudgetLineEntity::toDomain).toList(), description);
     }
 }

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { auth } from '../auth/session.js'
 import { errorText } from '../auth/api.js'
+import { budgetLabel } from '../budget/forms.js'
 import { formatMoney } from '../workforce/forms.js'
 
 const activeEmployees = ref(null)
@@ -62,14 +63,14 @@ onMounted(() => { loadStaff(); loadBudgets() })
     <div class="page-heading">
       <div><p class="eyebrow">Tu espacio de trabajo</p><h1 id="home-title">Inicio</h1></div>
     </div>
-    <p class="page-description">Hola, {{ auth.state.user.fullName }}. Consulta la plantilla activa hoy y el presupuesto del ejercicio que quieras revisar.</p>
+    <p class="page-description">Hola, {{ auth.state.user.fullName }}. Consulta la plantilla activa hoy y el presupuesto que quieras revisar.</p>
     <p v-if="auth.state.notice" class="notice" role="status">{{ auth.state.notice }}</p>
     <div v-if="staffError" class="notice notice-error" role="alert"><p>No se ha podido consultar la plantilla activa: {{ staffError }}</p><button class="button button-small button-secondary" @click="loadStaff">Volver a consultar la plantilla</button></div>
     <div v-if="listError" class="notice notice-error" role="alert"><p>{{ listError }}</p><button class="button button-small button-secondary" @click="loadBudgets">Volver a consultar presupuestos</button></div>
-    <div v-if="loading" class="notice" role="status">Cargando ejercicios…</div>
+    <div v-if="loading" class="notice" role="status">Cargando presupuestos…</div>
     <div v-else-if="budgets.length" class="field year-selector">
-      <label for="dashboard-budget">Ejercicio del presupuesto</label>
-      <select id="dashboard-budget" v-model="selectedId"><option v-for="item in budgets" :key="item.id" :value="item.id">{{ item.budgetYear }}</option></select>
+      <label for="dashboard-budget">Presupuesto</label>
+      <select id="dashboard-budget" v-model="selectedId"><option v-for="item in budgets" :key="item.id" :value="item.id">{{ budgetLabel(item) }}</option></select>
     </div>
     <p v-if="budgetLoading" class="notice" role="status">Consultando presupuesto…</p>
     <div v-if="budgetError" class="notice notice-error" role="alert"><p>{{ budgetError }}</p><button class="button button-small button-secondary" @click="loadBudget">Volver a consultar el presupuesto</button></div>
@@ -80,7 +81,7 @@ onMounted(() => { loadStaff(); loadBudgets() })
       <div class="panel metric"><dt>Margen disponible</dt><dd :class="{ 'negative-amount': budget && Number(budget.margin) < 0 }">{{ budget ? formatMoney(budget.margin) : '—' }}</dd></div>
     </dl>
     <section v-if="budget" class="panel distribution-panel" aria-labelledby="distribution-title">
-      <div class="page-heading"><h2 id="distribution-title">Coste anual por departamento · {{ budget.budgetYear }}</h2></div>
+      <div class="page-heading"><h2 id="distribution-title">Coste anual por departamento · {{ budgetLabel(budget) }}</h2></div>
       <p class="muted">Importes conservados en el presupuesto. La plantilla activa hoy se consulta de forma independiente.</p>
       <dl class="cost-bars">
         <div v-for="department in budget.departments" :key="department.departmentId" class="cost-bar">

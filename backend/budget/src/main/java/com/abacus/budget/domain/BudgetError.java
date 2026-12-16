@@ -3,7 +3,6 @@ package com.abacus.budget.domain;
 public enum BudgetError {
     VALIDATION_ERROR,
     BUDGET_NOT_FOUND,
-    BUDGET_YEAR_EXISTS,
     NO_EMPLOYEES_FOR_YEAR,
     COST_SETTINGS_NOT_CONFIGURED,
     COST_TOTAL_TOO_LARGE,

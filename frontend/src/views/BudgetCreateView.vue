@@ -14,7 +14,7 @@ const saving = ref(false)
 const preparationError = ref('')
 const errorMessage = ref('')
 const errors = ref({})
-const form = reactive({ budgetYear: '', annualCostLimit: '' })
+const form = reactive({ budgetYear: '', annualCostLimit: '', description: '' })
 let requestVersion = 0
 
 function resetState() {
@@ -25,7 +25,7 @@ function resetState() {
   preparationError.value = ''
   errorMessage.value = ''
   errors.value = {}
-  Object.assign(form, { budgetYear: '', annualCostLimit: '' })
+  Object.assign(form, { budgetYear: '', annualCostLimit: '', description: '' })
 }
 
 function returnToList() {
@@ -67,7 +67,6 @@ async function save() {
     if (version !== requestVersion) return
     errorMessage.value = errorText(error)
     errors.value = error.fieldErrors ?? {}
-    if (error.code === 'BUDGET_YEAR_EXISTS') errors.value.budgetYear = errorText(error)
   } finally { if (version === requestVersion) saving.value = false }
 }
 
@@ -80,7 +79,7 @@ onBeforeUnmount(resetState)
     <div class="page-heading">
       <div><p class="eyebrow">Presupuestos</p><h1 id="create-budget-title">Crear presupuesto anual</h1></div>
     </div>
-    <p class="page-description">Se incluirán las personas con actividad durante el ejercicio, incluidas las bajas y las incorporaciones previstas. El presupuesto creado se conserva sin modificaciones.</p>
+    <p class="page-description">Se incluirán las personas con actividad durante el ejercicio, incluidas las bajas y las incorporaciones previstas. Cada presupuesto se conserva sin modificaciones y puedes crear varios para el mismo ejercicio.</p>
     <p v-if="loading" class="notice" role="status">Consultando la cotización actual…</p>
     <div v-if="preparationError" class="notice notice-error" role="alert">
       <p>{{ preparationError }}</p>
@@ -92,6 +91,7 @@ onBeforeUnmount(resetState)
       <p v-if="errorMessage" class="notice notice-error" role="alert">{{ errorMessage }}</p>
       <fieldset :disabled="saving">
         <legend class="sr-only">Datos del presupuesto</legend>
+        <FieldInput id="budget-description" v-model="form.description" label="Descripción (opcional)" :maxlength="150" hint="Por ejemplo: Inicial o Revisión de cotización." :error="errors.description" />
         <div class="form-grid">
           <FieldInput id="budget-year" v-model="form.budgetYear" label="Ejercicio" inputmode="numeric" :maxlength="9" required :error="errors.budgetYear" />
           <FieldInput id="budget-limit" v-model="form.annualCostLimit" label="Límite de coste anual" inputmode="decimal" required hint="Importe en euros, mayor que 0 y con un máximo de dos decimales." :error="errors.annualCostLimit" />

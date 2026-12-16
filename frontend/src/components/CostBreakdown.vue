@@ -6,10 +6,11 @@ import { formatMoney } from '../workforce/forms.js'
 const props = defineProps({
   budgetYear: { type: Number, required: true }, departments: { type: Array, required: true },
   monthlyCosts: { type: Array, required: true }, totalAnnualCost: { type: [String, Number], required: true },
+  totalLabel: { type: String, default: 'Total del presupuesto' },
 })
 const amountFormatter = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const rows = computed(() => [...props.departments, {
-  departmentName: 'Total del presupuesto', monthlyCosts: props.monthlyCosts, totalAnnualCost: props.totalAnnualCost,
+  departmentName: props.totalLabel, monthlyCosts: props.monthlyCosts, totalAnnualCost: props.totalAnnualCost,
 }])
 const hasWideAmounts = computed(() => rows.value.some((row) =>
   row.monthlyCosts.some((cost) => amountFormatter.format(cost).length > 9)

@@ -10,7 +10,5 @@ public interface BudgetRepository {
 
     Optional<Budget> findById(Long id);
 
-    boolean existsByBudgetYear(int budgetYear);
-
     Budget save(Budget budget);
 }

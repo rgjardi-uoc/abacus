@@ -14,6 +14,9 @@ import BudgetsView from './views/BudgetsView.vue'
 import BudgetCreateView from './views/BudgetCreateView.vue'
 import BudgetView from './views/BudgetView.vue'
 import CostSettingsView from './views/CostSettingsView.vue'
+import ScenariosView from './views/ScenariosView.vue'
+import ScenarioCreateView from './views/ScenarioCreateView.vue'
+import ScenarioView from './views/ScenarioView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -30,6 +33,9 @@ const router = createRouter({
     { path: '/presupuestos', name: 'budgets', component: BudgetsView, meta: { requiresAuth: true, title: 'Presupuestos' } },
     { path: '/presupuestos/nuevo', name: 'budget-create', component: BudgetCreateView, meta: { requiresAuth: true, title: 'Crear presupuesto' } },
     { path: '/presupuestos/:id', name: 'budget-detail', component: BudgetView, meta: { requiresAuth: true, title: 'Detalle de presupuesto' } },
+    { path: '/escenarios', name: 'scenarios', component: ScenariosView, meta: { requiresAuth: true, title: 'Escenarios' } },
+    { path: '/escenarios/nuevo', name: 'scenario-create', component: ScenarioCreateView, meta: { requiresAuth: true, title: 'Nuevo escenario' } },
+    { path: '/escenarios/:id', name: 'scenario-detail', component: ScenarioView, meta: { requiresAuth: true, title: 'Detalle del escenario' } },
     { path: '/administracion/costes', name: 'cost-settings', component: CostSettingsView, meta: { requiresAuth: true, admin: true, title: 'Configuración de costes' } },
     { path: '/administracion/usuarios', name: 'users', component: UsersView, meta: { requiresAuth: true, admin: true, title: 'Usuarios' } },
     { path: '/administracion/usuarios/:id', name: 'user-detail', component: UserView, meta: { requiresAuth: true, admin: true, title: 'Editar cuenta' } },
