@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { auth } from '../auth/session.js'
 import { errorText } from '../auth/api.js'
+import { budgetLabel } from '../budget/forms.js'
 import { formatMoney } from '../workforce/forms.js'
 
 const router = useRouter()
@@ -41,7 +42,7 @@ onBeforeUnmount(() => { listVersion += 1 })
       <div><p class="eyebrow">Planificación</p><h1 id="budgets-title">Presupuestos</h1></div>
       <button type="button" class="button button-primary" @click="createBudget">Crear presupuesto</button>
     </div>
-    <p class="page-description">Cada ejercicio conserva una fotografía de la plantilla y de la cotización aplicada al crearlo.</p>
+    <p class="page-description">Cada presupuesto conserva una fotografía de la plantilla y de la cotización aplicada al crearlo. Puedes tener varios para el mismo ejercicio.</p>
     <p v-if="listError" class="notice notice-error" role="alert">{{ listError }}</p>
     <div class="panel table-panel" :aria-busy="loading">
       <p v-if="loading" class="table-message" role="status">Cargando presupuestos…</p>
@@ -49,11 +50,11 @@ onBeforeUnmount(() => { listVersion += 1 })
       <div v-else-if="budgets.length" class="table-scroll" tabindex="0" role="region" aria-label="Listado de presupuestos">
         <table>
           <caption class="sr-only">Presupuestos anuales conservados</caption>
-          <thead><tr><th scope="col">Ejercicio</th><th scope="col">Límite anual</th><th scope="col">Coste calculado</th><th scope="col">Margen</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+          <thead><tr><th scope="col">Presupuesto</th><th scope="col">Límite anual</th><th scope="col">Coste calculado</th><th scope="col">Margen</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
           <tbody><tr v-for="budget in budgets" :key="budget.id">
-            <th scope="row">{{ budget.budgetYear }}</th><td class="numeric-cell">{{ formatMoney(budget.annualCostLimit) }}</td>
+            <th scope="row">{{ budgetLabel(budget) }}</th><td class="numeric-cell">{{ formatMoney(budget.annualCostLimit) }}</td>
             <td class="numeric-cell">{{ formatMoney(budget.totalAnnualCost) }}</td><td class="numeric-cell" :class="{ 'negative-amount': Number(budget.margin) < 0 }">{{ formatMoney(budget.margin) }}</td>
-            <td><button type="button" class="button button-small button-secondary" :aria-label="`Consultar presupuesto ${budget.budgetYear}`" @click="openBudget(budget.id)">Consultar</button></td>
+            <td><button type="button" class="button button-small button-secondary" :aria-label="`Consultar ${budgetLabel(budget)}`" @click="openBudget(budget.id)">Consultar</button></td>
           </tr></tbody>
         </table>
       </div>

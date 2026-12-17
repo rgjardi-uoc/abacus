@@ -22,6 +22,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,6 +33,12 @@ import org.springframework.web.client.RestClient;
 class WorkforceRestAdapterTest {
 
     private static final String ENDPOINT = "http://workforce.internal/api/workforce/employees";
+    private static final String EMPLOYEE = """
+            {"id":9,"firstName":"Marta","lastName":"García","departmentId":3,
+             "departmentName":"Operaciones","annualGrossSalary":30000.00,
+             "annualSalarySupplements":2000.00,"workloadPercentage":100.00,
+             "hireDate":"2020-01-01","terminationDate":null}
+            """;
 
     private MockRestServiceServer workforce;
     private WorkforceRestAdapter adapter;
@@ -79,6 +87,45 @@ class WorkforceRestAdapterTest {
     }
 
     @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "\t"})
+    void missingCallerTokenIsRejectedWithoutRequestingPersonalData(String token) {
+        assertThatThrownBy(() -> adapter.getEmployees(token))
+                .isInstanceOfSatisfying(BudgetException.class,
+                        exception -> assertThat(exception.code()).isEqualTo(BudgetError.UNAUTHORIZED));
+
+        workforce.verify();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "null", "[null]"})
+    void missingEmployeeDataIsNotMistakenForAnEmptyWorkforce(String body) {
+        workforce.expect(requestTo(ENDPOINT)).andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+
+        assertUnavailable();
+        workforce.verify();
+    }
+
+    @Test
+    void duplicateEmployeeIdsAreRejectedInsteadOfCountingTheSalaryTwice() {
+        workforce.expect(requestTo(ENDPOINT))
+                .andRespond(withSuccess("[" + EMPLOYEE + "," + EMPLOYEE + "]", MediaType.APPLICATION_JSON));
+
+        assertUnavailable();
+        workforce.verify();
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidEmployees")
+    void invalidEmployeeDataCannotBeFrozenInABudget(String employee) {
+        workforce.expect(requestTo(ENDPOINT))
+                .andRespond(withSuccess("[" + employee + "]", MediaType.APPLICATION_JSON));
+
+        assertUnavailable();
+        workforce.verify();
+    }
+
+    @ParameterizedTest
     @MethodSource("remoteErrors")
     void mapsRemoteFailuresWithoutExposingTheRemoteBody(HttpStatus status, BudgetError expected) {
         workforce.expect(requestTo(ENDPOINT)).andRespond(withStatus(status)
@@ -110,8 +157,20 @@ class WorkforceRestAdapterTest {
 
     private void assertUnavailable() {
         assertThatThrownBy(() -> adapter.getEmployees("caller-token"))
-                .isInstanceOfSatisfying(BudgetException.class,
-                        exception -> assertThat(exception.code()).isEqualTo(BudgetError.WORKFORCE_UNAVAILABLE));
+                .isInstanceOfSatisfying(BudgetException.class, exception -> {
+                    assertThat(exception.code()).isEqualTo(BudgetError.WORKFORCE_UNAVAILABLE);
+                    assertThat(exception.getMessage()).isEqualTo("The workforce service is unavailable.");
+                });
+    }
+
+    private static Stream<String> invalidEmployees() {
+        return Stream.of(
+                EMPLOYEE.replace("\"id\":9", "\"id\":null"),
+                EMPLOYEE.replace("\"firstName\":\"Marta\"", "\"firstName\":null"),
+                EMPLOYEE.replace("\"firstName\":\"Marta\"", "\"firstName\":\" \""),
+                EMPLOYEE.replace("\"firstName\":\"Marta\"", "\"firstName\":\"" + "a".repeat(81) + "\""),
+                EMPLOYEE.replace("\"hireDate\":\"2020-01-01\"", "\"hireDate\":null"),
+                EMPLOYEE.replace("\"terminationDate\":null", "\"terminationDate\":\"2019-12-31\""));
     }
 
     private static Stream<Arguments> remoteErrors() {

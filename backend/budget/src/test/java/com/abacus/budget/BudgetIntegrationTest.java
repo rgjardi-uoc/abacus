@@ -123,9 +123,12 @@ class BudgetIntegrationTest {
     @ParameterizedTest
     @ValueSource(strings = {"RRHH", "ADMIN"})
     void bothRolesCreateAndReadACompleteImmutableBudget(String role) throws Exception {
-        JsonNode created = read(postJson(BUDGETS, budgetBody(2027, "50000.00"), role)
+        Map<String, Object> body = budgetBody(2027, "50000.00");
+        body.put("description", "  Presupuesto inicial  ");
+        JsonNode created = read(postJson(BUDGETS, body, role)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.budgetYear").value(2027))
+                .andExpect(jsonPath("$.description").value("Presupuesto inicial"))
                 .andExpect(jsonPath("$.createdByUserId").value(42))
                 .andExpect(jsonPath("$.employeeCount").value(1)));
         long id = created.path("id").longValue();
@@ -143,12 +146,88 @@ class BudgetIntegrationTest {
         assertThat(saved).isEqualTo(created);
         request(get(BUDGETS), role).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(id))
+                .andExpect(jsonPath("$[0].description").value("Presupuesto inicial"))
                 .andExpect(jsonPath("$[0].budgetYear").value(2027));
+        request(get(BUDGETS + "/" + id + "/snapshot"), role).andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").value("Presupuesto inicial"));
         assertThat(jdbc.queryForObject("SELECT created_by_user_id FROM budgets WHERE id = ?", Long.class, id))
                 .isEqualTo(42L);
+        assertThat(jdbc.queryForObject("SELECT description FROM budgets WHERE id = ?", String.class, id))
+                .isEqualTo("Presupuesto inicial");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM budget_lines WHERE budget_id = ?", Integer.class, id))
                 .isEqualTo(1);
         verify(workforce).getEmployees(token(role));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"RRHH", "ADMIN"})
+    void bothRolesCanReadTheFrozenSourceDataForASimulation(String role) throws Exception {
+        when(workforce.getEmployees(anyString())).thenReturn(List.of(new BudgetLine(
+                7L, "Nombre del presupuesto", 12L, "Departamento original", amount("30000.25"), amount("2000.15"),
+                amount("75.50"), LocalDate.of(2027, 2, 2), LocalDate.of(2027, 12, 15))));
+        JsonNode created = createBudget(2027, "50000.00");
+        long id = created.path("id").longValue();
+        clearInvocations(workforce);
+
+        JsonNode snapshot = read(request(get(BUDGETS + "/" + id + "/snapshot"), role)
+                .andExpect(status().isOk()));
+
+        assertThat(snapshot.path("id").isIntegralNumber()).isTrue();
+        assertThat(snapshot.path("id").longValue()).isEqualTo(id);
+        assertThat(snapshot.path("budgetYear").intValue()).isEqualTo(2027);
+        assertThat(snapshot.path("description").isNull()).isTrue();
+        assertThat(snapshot.path("annualCostLimit").decimalValue()).isEqualByComparingTo("50000.00");
+        assertThat(snapshot.path("appliedEmployerContributionPercentage").decimalValue()).isEqualByComparingTo("30.00");
+        assertThat(snapshot.path("totalAnnualCost")).isEqualTo(created.path("totalAnnualCost"));
+        assertThat(snapshot.path("lines")).hasSize(1);
+        JsonNode line = snapshot.path("lines").get(0);
+        assertThat(line.path("sourceEmployeeId").isIntegralNumber()).isTrue();
+        assertThat(line.path("sourceEmployeeId").longValue()).isEqualTo(7L);
+        assertThat(line.path("employeeFullName").asText()).isEqualTo("Nombre del presupuesto");
+        assertThat(line.path("sourceDepartmentId").isIntegralNumber()).isTrue();
+        assertThat(line.path("sourceDepartmentId").longValue()).isEqualTo(12L);
+        assertThat(line.path("departmentName").asText()).isEqualTo("Departamento original");
+        assertThat(line.path("annualGrossSalary").decimalValue()).isEqualByComparingTo("30000.25");
+        assertThat(line.path("annualSalarySupplements").decimalValue()).isEqualByComparingTo("2000.15");
+        assertThat(line.path("workloadPercentage").decimalValue()).isEqualByComparingTo("75.50");
+        assertThat(line.path("hireDate").asText()).isEqualTo("2027-02-02");
+        assertThat(line.path("terminationDate").asText()).isEqualTo("2027-12-15");
+        verifyNoInteractions(workforce);
+    }
+
+    @Test
+    void snapshotSourceDataRemainsAvailableAfterLiveDataChangesAndWorkforceFails() throws Exception {
+        JsonNode created = createBudget(2027, "50000.00");
+        String path = BUDGETS + "/" + created.path("id").longValue() + "/snapshot";
+        JsonNode original = read(request(get(path), "RRHH").andExpect(status().isOk()));
+        assertThat(original.path("lines").get(0).path("terminationDate").isNull()).isTrue();
+        when(workforce.getEmployees(anyString())).thenReturn(List.of(new BudgetLine(
+                1L, "Nombre modificado", 20L, "Otro departamento", amount("90000.00"), BigDecimal.ZERO,
+                amount("50.00"), LocalDate.of(2027, 3, 1), LocalDate.of(2027, 6, 30))));
+        putJson(SETTINGS, Map.of("employerContributionPercentage", "32.00"), "ADMIN")
+                .andExpect(status().isOk());
+        clearInvocations(workforce);
+
+        JsonNode afterChanges = read(request(get(path), "ADMIN").andExpect(status().isOk()));
+        assertThat(afterChanges).isEqualTo(original);
+        verifyNoInteractions(workforce);
+
+        when(workforce.getEmployees(anyString()))
+                .thenThrow(new BudgetException(BudgetError.WORKFORCE_UNAVAILABLE, "Workforce is unavailable."));
+        jdbc.update("DELETE FROM cost_settings");
+        clearInvocations(workforce);
+
+        JsonNode whileUnavailable = read(request(get(path), "RRHH").andExpect(status().isOk()));
+        assertThat(whileUnavailable).isEqualTo(original);
+        verifyNoInteractions(workforce);
+    }
+
+    @Test
+    void anonymousAndInvalidSessionsCannotReadFrozenSourceData() throws Exception {
+        mvc.perform(get(BUDGETS + "/1/snapshot")).andExpect(status().isUnauthorized());
+        mvc.perform(get(BUDGETS + "/1/snapshot").header(HttpHeaders.AUTHORIZATION, "Bearer invalid-token"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(workforce);
     }
 
     @Test
@@ -179,17 +258,33 @@ class BudgetIntegrationTest {
     }
 
     @Test
-    void budgetYearsAreUniqueAndListedInDescendingOrder() throws Exception {
-        createBudget(2025, "50000.00");
-        createBudget(2027, "50000.00");
+    void budgetsForTheSameYearKeepIndependentSnapshotsAndAreListedNewestFirst() throws Exception {
+        JsonNode olderYear = createBudget(2025, "50000.00");
+        JsonNode first = createBudget(2027, "50000.00");
+        when(workforce.getEmployees(anyString())).thenReturn(List.of(new BudgetLine(
+                1L, "Nombre corregido", 20L, "Departamento cambiado", amount("40000.00"), amount("2000.00"),
+                amount("100.00"), LocalDate.of(2020, 1, 1), null)));
+        putJson(SETTINGS, Map.of("employerContributionPercentage", "32.00"), "ADMIN")
+                .andExpect(status().isOk());
 
-        postJson(BUDGETS, budgetBody(2027, "60000.00"), "RRHH")
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("BUDGET_YEAR_EXISTS"));
+        JsonNode second = createBudget(2027, "60000.00");
+
+        assertThat(second.path("id").longValue()).isNotEqualTo(first.path("id").longValue());
+        assertThat(second.path("annualCostLimit").decimalValue()).isEqualByComparingTo("60000.00");
+        assertThat(second.path("appliedEmployerContributionPercentage").decimalValue()).isEqualByComparingTo("32.00");
+        assertThat(second.path("totalAnnualCost").decimalValue()).isEqualByComparingTo("55440.00");
+        assertThat(second.path("employees").get(0).path("employeeFullName").asText()).isEqualTo("Nombre corregido");
+        assertThat(read(request(get(BUDGETS + "/" + first.path("id").longValue()), "RRHH")
+                .andExpect(status().isOk()))).isEqualTo(first);
         request(get(BUDGETS), "RRHH").andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(second.path("id").longValue()))
                 .andExpect(jsonPath("$[0].budgetYear").value(2027))
-                .andExpect(jsonPath("$[1].budgetYear").value(2025));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM budgets", Integer.class)).isEqualTo(2);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM budget_lines", Integer.class)).isEqualTo(2);
+                .andExpect(jsonPath("$[1].id").value(first.path("id").longValue()))
+                .andExpect(jsonPath("$[1].budgetYear").value(2027))
+                .andExpect(jsonPath("$[2].id").value(olderYear.path("id").longValue()))
+                .andExpect(jsonPath("$[2].budgetYear").value(2025));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM budgets", Integer.class)).isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM budget_lines", Integer.class)).isEqualTo(3);
     }
 
     @Test
@@ -214,9 +309,12 @@ class BudgetIntegrationTest {
     void employeeWithZeroCostStillProducesANonemptyBudget() throws Exception {
         when(workforce.getEmployees(anyString())).thenReturn(List.of(employee(1L, 10L, "1200", "0", "0")));
 
-        JsonNode created = createBudget(2027, "1.00");
+        Map<String, Object> body = budgetBody(2027, "1.00");
+        body.put("description", " \t ");
+        JsonNode created = read(postJson(BUDGETS, body, "RRHH").andExpect(status().isCreated()));
 
         assertThat(created.path("totalAnnualCost").decimalValue()).isEqualByComparingTo("0.00");
+        assertThat(created.path("description").isNull()).isTrue();
         assertThat(created.path("employeeCount").intValue()).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM budget_lines", Integer.class)).isEqualTo(1);
         assertReconciled(created);
@@ -302,9 +400,17 @@ class BudgetIntegrationTest {
 
     @Test
     void maximumSupportedYearAndAnnualLimitAreAccepted() throws Exception {
-        JsonNode created = createBudget(999999999, "999999999999.99");
+        Map<String, Object> body = budgetBody(999999999, "999999999999.99");
+        body.put("description", "a".repeat(151));
+        postJson(BUDGETS, body, "RRHH").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.description").isString());
+        assertNoBudgetStored();
+        verifyNoInteractions(workforce);
+        body.put("description", "a".repeat(150));
+        JsonNode created = read(postJson(BUDGETS, body, "RRHH").andExpect(status().isCreated()));
 
         assertThat(created.path("budgetYear").intValue()).isEqualTo(999999999);
+        assertThat(created.path("description").asText()).hasSize(150);
         assertThat(created.path("annualCostLimit").decimalValue()).isEqualByComparingTo("999999999999.99");
         assertThat(created.path("totalAnnualCost").decimalValue()).isEqualByComparingTo("41600.00");
     }
@@ -393,8 +499,12 @@ class BudgetIntegrationTest {
     void missingBudgetsAndInvalidIdentifiersHaveExplicitErrors() throws Exception {
         request(get(BUDGETS + "/" + Long.MAX_VALUE), "RRHH").andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("BUDGET_NOT_FOUND"));
+        request(get(BUDGETS + "/" + Long.MAX_VALUE + "/snapshot"), "RRHH").andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("BUDGET_NOT_FOUND"));
         for (String id : List.of("0", "-1", "1.5", "not-a-number")) {
             request(get(BUDGETS + "/" + id), "RRHH").andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+            request(get(BUDGETS + "/" + id + "/snapshot"), "RRHH").andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
         }
         verifyNoInteractions(workforce);

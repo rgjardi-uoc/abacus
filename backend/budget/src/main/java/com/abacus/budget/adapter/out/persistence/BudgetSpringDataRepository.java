@@ -8,11 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface BudgetSpringDataRepository extends JpaRepository<BudgetEntity, Long> {
 
     @EntityGraph(attributePaths = "lines")
-    List<BudgetEntity> findAllByOrderByBudgetYearDesc();
+    List<BudgetEntity> findAllByOrderByBudgetYearDescCreatedAtDescIdDesc();
 
     @Override
     @EntityGraph(attributePaths = "lines")
     Optional<BudgetEntity> findById(Long id);
-
-    boolean existsByBudgetYear(int budgetYear);
 }

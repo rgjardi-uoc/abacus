@@ -13,7 +13,10 @@ public interface BudgetUseCase {
 
     BudgetDetails getBudget(Long id);
 
-    BudgetDetails createBudget(Integer budgetYear, BigDecimal annualCostLimit, Long createdByUserId, String accessToken);
+    Budget getSnapshot(Long id);
+
+    BudgetDetails createBudget(Integer budgetYear, BigDecimal annualCostLimit, String description,
+                              Long createdByUserId, String accessToken);
 
     BudgetPreparation preparation();
 

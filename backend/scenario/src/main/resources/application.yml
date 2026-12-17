@@ -3,6 +3,10 @@ spring:
     name: abacus-scenario
   main:
     banner-mode: "off"
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+      fail-on-unknown-properties: true
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/scenario}
     username: ${DB_USERNAME:abacus_scenario}
@@ -39,3 +43,9 @@ logging:
   level:
     root: WARN
     com.abacus.scenario: INFO
+
+abacus:
+  budget:
+    base-url: ${BUDGET_BASE_URL:http://localhost:8083}
+  workforce:
+    base-url: ${WORKFORCE_BASE_URL:http://localhost:8082}

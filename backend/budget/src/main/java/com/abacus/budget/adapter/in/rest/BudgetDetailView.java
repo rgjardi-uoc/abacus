@@ -13,7 +13,7 @@ public record BudgetDetailView(Long id, int budgetYear, BigDecimal annualCostLim
                                 BigDecimal appliedEmployerContributionPercentage, BigDecimal totalAnnualCost,
                                 BigDecimal margin, Long createdByUserId, Instant createdAt, int employeeCount,
                                 List<BigDecimal> monthlyCosts, List<DepartmentCost> departments,
-                                List<EmployeeCost> employees) {
+                                List<EmployeeCost> employees, String description) {
 
     static BudgetDetailView from(BudgetDetails details) {
         Budget budget = details.budget();
@@ -21,6 +21,6 @@ public record BudgetDetailView(Long id, int budgetYear, BigDecimal annualCostLim
         return new BudgetDetailView(budget.id(), budget.budgetYear(), budget.annualCostLimit(),
                 budget.appliedEmployerContributionPercentage(), budget.totalAnnualCost(), budget.margin(),
                 budget.createdByUserId(), budget.createdAt(), budget.lines().size(), costs.monthlyCosts(),
-                costs.departments(), costs.employees());
+                costs.departments(), costs.employees(), budget.description());
     }
 }

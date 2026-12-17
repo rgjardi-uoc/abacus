@@ -27,7 +27,7 @@ public class ApiExceptionHandler {
         HttpStatus status = switch (exception.code()) {
             case VALIDATION_ERROR -> HttpStatus.BAD_REQUEST;
             case BUDGET_NOT_FOUND -> HttpStatus.NOT_FOUND;
-            case BUDGET_YEAR_EXISTS, NO_EMPLOYEES_FOR_YEAR, COST_SETTINGS_NOT_CONFIGURED,
+            case NO_EMPLOYEES_FOR_YEAR, COST_SETTINGS_NOT_CONFIGURED,
                     COST_TOTAL_TOO_LARGE -> HttpStatus.CONFLICT;
             case WORKFORCE_UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
             case UNAUTHORIZED -> HttpStatus.UNAUTHORIZED;

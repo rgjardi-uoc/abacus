@@ -35,6 +35,17 @@ public final class BudgetValidation {
         return normalized;
     }
 
+    public static String description(String value) {
+        String normalized = value == null ? "" : value.strip();
+        if (normalized.isEmpty()) {
+            return null;
+        }
+        if (normalized.length() > 150) {
+            throw invalid("description", "Description must contain at most 150 characters.");
+        }
+        return normalized;
+    }
+
     public static BigDecimal annualAmount(String field, BigDecimal value) {
         return decimal(field, value, MAX_ANNUAL_AMOUNT);
     }

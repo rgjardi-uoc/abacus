@@ -95,6 +95,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/scenario
       DB_USERNAME: abacus_scenario
       DB_PASSWORD: demo_scenario
+      BUDGET_BASE_URL: http://budget:8080
+      WORKFORCE_BASE_URL: http://workforce:8080
       AUTH_INTROSPECTION_URL: http://users:8080/internal/auth/introspect
       INTERNAL_AUTH_TOKEN: abacus-demo-internal-authentication-2026
     ports:

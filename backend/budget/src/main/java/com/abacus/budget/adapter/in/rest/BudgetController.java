@@ -35,12 +35,17 @@ public class BudgetController {
         return BudgetDetailView.from(budgets.getBudget(id));
     }
 
+    @GetMapping("/{id}/snapshot")
+    public BudgetSnapshotView getSnapshot(@PathVariable Long id) {
+        return BudgetSnapshotView.from(budgets.getSnapshot(id));
+    }
+
     @PostMapping
     public ResponseEntity<BudgetDetailView> createBudget(@RequestBody CreateBudgetRequest request,
                                                         BearerTokenAuthentication authentication) {
         Long creatorId = ((Number) authentication.getTokenAttributes().get("userId")).longValue();
         BudgetDetailView detail = BudgetDetailView.from(budgets.createBudget(request.budgetYear(),
-                request.annualCostLimit(), creatorId, authentication.getToken().getTokenValue()));
+                request.annualCostLimit(), request.description(), creatorId, authentication.getToken().getTokenValue()));
         return ResponseEntity.created(URI.create("/api/budgets/" + detail.id())).body(detail);
     }
 
@@ -54,6 +59,6 @@ public class BudgetController {
         return budgets.currentCosts(authentication.getToken().getTokenValue());
     }
 
-    public record CreateBudgetRequest(Integer budgetYear, BigDecimal annualCostLimit) {
+    public record CreateBudgetRequest(Integer budgetYear, BigDecimal annualCostLimit, String description) {
     }
 }

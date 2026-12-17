@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import CostBreakdown from '../components/CostBreakdown.vue'
 import { auth } from '../auth/session.js'
 import { errorText } from '../auth/api.js'
-import { formatCreatedAt } from '../budget/forms.js'
+import { budgetLabel, formatCreatedAt } from '../budget/forms.js'
 import { formatMoney, formatPercentage } from '../workforce/forms.js'
 
 const route = useRoute()
@@ -41,7 +41,7 @@ onBeforeUnmount(() => { requestVersion += 1 })
 
 <template>
   <section aria-labelledby="budget-title">
-    <p class="eyebrow">Presupuestos</p><h1 id="budget-title">{{ budget ? `Presupuesto ${budget.budgetYear}` : 'Detalle de presupuesto' }}</h1>
+    <p class="eyebrow">Presupuestos</p><h1 id="budget-title">{{ budget ? budgetLabel(budget) : 'Detalle de presupuesto' }}</h1>
     <p v-if="loading" class="notice loading-notice" role="status">Cargando presupuesto…</p>
     <p v-if="errorMessage" class="notice notice-error loading-notice" role="alert">{{ errorMessage }}</p>
     <button v-if="errorMessage && !loading" class="button button-secondary" @click="load">Volver a cargar</button>

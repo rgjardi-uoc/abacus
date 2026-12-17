@@ -10,7 +10,7 @@
 
 * { box-sizing: border-box; }
 body { min-width: 20rem; margin: 0; font-size: 1rem; line-height: 1.6; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 a { color: #086c74; text-underline-offset: 0.2em; }
 a:hover { color: #04515a; }
@@ -54,10 +54,11 @@ h2 { margin: 0 0 1.25rem; font-size: 1.375rem; line-height: 1.35; }
 .auth-description { margin: 0 0 1.75rem; }
 .field { margin-bottom: 1.25rem; min-width: 0; }
 .field > label { display: block; margin-bottom: 0.4rem; font-size: 1rem; font-weight: 600; }
-input:not([type="checkbox"]), select { display: block; width: 100%; min-height: 2.9rem; padding: 0.6rem 0.75rem; color: #19364f; background: #fff; border: 1px solid #aebfcd; border-radius: 0.3rem; }
+input:not([type="checkbox"]), select, textarea { display: block; width: 100%; min-height: 2.9rem; padding: 0.6rem 0.75rem; color: #19364f; background: #fff; border: 1px solid #aebfcd; border-radius: 0.3rem; }
+textarea { resize: vertical; }
 input[readonly] { background: #f0f4f7; }
-input[aria-invalid="true"] { border-color: #b23535; }
-input:focus, select:focus { border-color: #0b838d; }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #b23535; }
+input:focus, select:focus, textarea:focus { border-color: #0b838d; }
 select { appearance: none; padding-right: 2.5rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2319364f' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; }
 .password-field { display: flex; align-items: stretch; position: relative; }
 .password-field input { padding-right: 5.4rem; }
@@ -84,6 +85,7 @@ select { appearance: none; padding-right: 2.5rem; background-image: url("data:im
 .edit-panel { padding: 1.75rem; margin-bottom: 2rem; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.75rem; }
 .form-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.scenario-adjustments, .scenario-calculate { margin-bottom: 2rem; }
 .checkbox-field { padding-top: 0.35rem; }
 .checkbox-field label { display: flex; align-items: center; gap: 0.6rem; min-height: 2.5rem; }
 input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: #087782; }

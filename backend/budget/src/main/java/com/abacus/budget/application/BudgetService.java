@@ -53,24 +53,26 @@ public class BudgetService implements BudgetUseCase {
     @Override
     @Transactional(readOnly = true)
     public BudgetDetails getBudget(Long id) {
-        BudgetValidation.positiveId("id", id);
-        Budget budget = budgets.findById(id).orElseThrow(() -> new BudgetException(BudgetError.BUDGET_NOT_FOUND,
-                "Budget was not found."));
+        Budget budget = findBudget(id);
         CostBreakdown costs = calculator.calculate(budget.budgetYear(), budget.appliedEmployerContributionPercentage(),
                 budget.lines());
         return new BudgetDetails(budget, costs);
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Budget getSnapshot(Long id) {
+        return findBudget(id);
+    }
+
+    @Override
     @Transactional
-    public BudgetDetails createBudget(Integer budgetYear, BigDecimal annualCostLimit, Long createdByUserId,
-                                      String accessToken) {
+    public BudgetDetails createBudget(Integer budgetYear, BigDecimal annualCostLimit, String description,
+                                      Long createdByUserId, String accessToken) {
         int year = BudgetValidation.year(budgetYear);
         BigDecimal limit = BudgetValidation.annualLimit(annualCostLimit);
+        String normalizedDescription = BudgetValidation.description(description);
         BudgetValidation.positiveId("createdByUserId", createdByUserId);
-        if (budgets.existsByBudgetYear(year)) {
-            throw new BudgetException(BudgetError.BUDGET_YEAR_EXISTS, "A budget for this year already exists.");
-        }
         CostSettings current = currentSettings();
         List<BudgetLine> lines = workforce.getEmployees(accessToken).stream().filter(line -> line.overlaps(year)).toList();
         if (lines.isEmpty()) {
@@ -79,7 +81,8 @@ public class BudgetService implements BudgetUseCase {
         }
         CostBreakdown costs = calculator.calculate(year, current.employerContributionPercentage(), lines);
         Budget saved = budgets.save(new Budget(null, year, limit, current.employerContributionPercentage(),
-                costs.totalAnnualCost(), createdByUserId, clock.instant().truncatedTo(ChronoUnit.MICROS), lines));
+                costs.totalAnnualCost(), createdByUserId, clock.instant().truncatedTo(ChronoUnit.MICROS), lines,
+                normalizedDescription));
         LOGGER.info("Presupuesto del ejercicio {} creado con id {}", year, saved.id());
         return new BudgetDetails(saved, costs);
     }
@@ -95,6 +98,12 @@ public class BudgetService implements BudgetUseCase {
     public CostBreakdown currentCosts(String accessToken) {
         CostSettings current = currentSettings();
         return calculator.calculate(currentYear(), current.employerContributionPercentage(), workforce.getEmployees(accessToken));
+    }
+
+    private Budget findBudget(Long id) {
+        BudgetValidation.positiveId("id", id);
+        return budgets.findById(id).orElseThrow(() -> new BudgetException(BudgetError.BUDGET_NOT_FOUND,
+                "Budget was not found."));
     }
 
     private CostSettings currentSettings() {
