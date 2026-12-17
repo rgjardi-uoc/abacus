@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { budgetErrors, budgetLabel, budgetPayload, contributionErrors } from './forms.js'
+import { budgetErrors, budgetLabel, budgetPayload, contributionErrors, formatCreatedAt } from './forms.js'
 import { ApiError, errorText } from '../auth/api.js'
 
 test('budget limits accept the exact database maximum and a positive cent without rounding', () => {
@@ -43,4 +43,16 @@ test('budget failures and field errors stay translated without exposing backend 
   assert.match(invalid.fieldErrors.description, /descripción de hasta 150/u)
   assert.match(invalid.message, /^Request failed/u)
   assert.match(errorText(new ApiError('WORKFORCE_UNAVAILABLE', 503)), /servicio de personal/u)
+})
+
+test('budgets without a description use their year without exposing their identifier', () => {
+  for (const description of [undefined, null, '', ' \t ']) {
+    assert.equal(budgetLabel({ id: 922, budgetYear: 2028, description }), 'Presupuesto 2028')
+  }
+  assert.equal(budgetLabel({ id: 923, budgetYear: 2028, description: '  Presupuesto inicial  ' }), '2028 · Presupuesto inicial')
+})
+
+test('budget creation timestamps use Madrid time in winter and summer', () => {
+  assert.match(formatCreatedAt('2028-01-31T23:30:00Z'), /1 feb 2028.*0:30/u)
+  assert.match(formatCreatedAt('2028-07-01T23:00:00Z'), /2 jul 2028.*1:00/u)
 })

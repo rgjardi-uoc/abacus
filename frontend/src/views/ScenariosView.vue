@@ -48,7 +48,7 @@ onBeforeUnmount(() => { requestVersion += 1 })
     <div class="panel table-panel" :aria-busy="loading">
       <p v-if="loading" class="table-message" role="status">Cargando escenarios…</p>
       <p v-else-if="errorMessage" class="table-message">No se ha podido cargar el listado.</p>
-      <div v-else-if="scenarios.length" class="table-scroll" tabindex="0" role="region" aria-label="Listado de escenarios">
+      <div v-else-if="scenarios.length" class="table-scroll" role="region" aria-label="Listado de escenarios">
         <table>
           <caption class="sr-only">Escenarios de simulación</caption>
           <thead><tr><th scope="col">Nombre</th><th scope="col">Presupuesto base</th><th scope="col">Ajustes</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>

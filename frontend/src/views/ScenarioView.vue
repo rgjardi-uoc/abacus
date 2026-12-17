@@ -183,10 +183,10 @@ async function calculate() {
   } finally { if (version === requestVersion) calculating.value = false }
 }
 
-watch(() => adjustment.adjustmentType, (type) => {
+watch(() => adjustment.adjustmentType, async (type) => {
   errors.value = {}
   adjustmentError.value = ''
-  if (type === 'HIRE' && !departments.value.length && !departmentsLoading.value) loadDepartments()
+  if (type === 'HIRE' && !departments.value.length && !departmentsLoading.value) await loadDepartments()
 })
 watch(() => route.params.id, load, { immediate: true })
 onBeforeUnmount(resetState)
@@ -208,14 +208,14 @@ onBeforeUnmount(resetState)
           <legend class="sr-only">Nombre y descripción</legend>
           <FieldInput id="scenario-name" v-model="form.name" label="Nombre" :maxlength="150" required :error="metadataErrors.name" />
           <div class="field"><label for="scenario-description">Descripción (opcional)</label><textarea id="scenario-description" v-model="form.description" rows="3"></textarea></div>
-          <button class="button button-primary" :disabled="busy">{{ saving ? 'Guardando…' : 'Guardar datos' }}</button>
+          <button type="submit" class="button button-primary" :disabled="busy">{{ saving ? 'Guardando…' : 'Guardar datos' }}</button>
         </fieldset>
       </form>
 
       <h2>Ajustes del escenario</h2>
       <p v-if="adjustmentError" class="notice notice-error" role="alert">{{ adjustmentError }}</p>
       <div class="panel table-panel scenario-adjustments">
-        <div v-if="scenario.adjustments.length" class="table-scroll" tabindex="0" role="region" aria-label="Ajustes del escenario">
+        <div v-if="scenario.adjustments.length" class="table-scroll" role="region" aria-label="Ajustes del escenario">
           <table>
             <caption class="sr-only">Cambios guardados en la simulación</caption>
             <thead><tr><th scope="col">Tipo</th><th scope="col">Fecha de efecto</th><th scope="col">Detalle</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
@@ -286,7 +286,7 @@ onBeforeUnmount(resetState)
               <p v-else-if="!departmentsLoading && !departments.length" class="field-wide notice">No hay departamentos disponibles para una contratación simulada.</p>
             </template>
           </div>
-          <button class="button button-primary" :disabled="busy || (adjustment.adjustmentType === 'HIRE' && (departmentsLoading || !departments.length))">{{ adding ? 'Añadiendo ajuste…' : 'Añadir ajuste' }}</button>
+          <button type="submit" class="button button-primary" :disabled="busy || (adjustment.adjustmentType === 'HIRE' && (departmentsLoading || !departments.length))">{{ adding ? 'Añadiendo ajuste…' : 'Añadir ajuste' }}</button>
         </fieldset>
       </form>
 

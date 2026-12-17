@@ -97,7 +97,7 @@ onBeforeUnmount(resetState)
           </div>
           <div class="field field-wide"><label for="scenario-description">Descripción (opcional)</label><textarea id="scenario-description" v-model="form.description" rows="3"></textarea></div>
         </div>
-        <button class="button button-primary" :disabled="saving">{{ saving ? 'Creando escenario…' : 'Crear escenario' }}</button>
+        <button type="submit" class="button button-primary" :disabled="saving">{{ saving ? 'Creando escenario…' : 'Crear escenario' }}</button>
       </fieldset>
     </form>
     <div class="page-actions"><button type="button" class="button button-secondary" :disabled="saving" @click="returnToList">Volver</button></div>

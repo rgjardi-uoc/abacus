@@ -64,3 +64,35 @@ test('scenario conflicts and field errors are shown in Spanish without backend d
   assert.match(error.fieldErrors.effectiveDate, /fecha/u)
   assert.doesNotMatch(JSON.stringify(error.fieldErrors), /Internal/u)
 })
+
+test('a new adjustment offers a workload change once a salary increase already exists', () => {
+  const adjustment = emptyAdjustment(2028, true)
+  assert.equal(adjustment.adjustmentType, 'WORKLOAD_CHANGE')
+  assert.equal(adjustment.effectiveDate, '2028-01-01')
+  assert.equal(adjustment.sourceEmployeeId, '')
+  assert.equal(adjustment.salaryIncreasePercentage, '')
+  assert.equal(adjustment.hireAnnualSalarySupplements, '0')
+  assert.equal(adjustment.hireWorkloadPercentage, '100')
+})
+
+test('unsupported adjustment types and invalid calendar boundaries are rejected', () => {
+  const form = { ...emptyAdjustment(2028), salaryIncreasePercentage: '3' }
+  for (const adjustmentType of ['', 'UNKNOWN', 'toString']) {
+    assert.ok(adjustmentErrors({ ...form, adjustmentType }, 2028).adjustmentType, adjustmentType)
+  }
+  for (const effectiveDate of ['0000-01-01', '2028-13-01', '2028-01-00', '2028-04-31', '1000000000-01-01']) {
+    assert.ok(adjustmentErrors({ ...form, effectiveDate }, 2028).effectiveDate, effectiveDate)
+  }
+  const extended = { ...form, effectiveDate: '+999999999-12-31' }
+  assert.deepEqual(adjustmentErrors(extended, 999999999), {})
+  assert.equal(adjustmentPayload(extended).effectiveDate, '+999999999-12-31')
+  assert.equal(formatEffectiveDate('not-a-date'), 'not-a-date')
+})
+
+test('virtual hires validate text and supplement limits independently', () => {
+  const form = { ...emptyAdjustment(2028), adjustmentType: 'HIRE', hireFullName: 'a'.repeat(221),
+    hireJobTitle: 'b'.repeat(100), hireDepartmentId: '4', hireAnnualGrossSalary: '0', hireAnnualSalarySupplements: '9999999999,99' }
+  assert.deepEqual(adjustmentErrors(form, 2028), {})
+  const errors = adjustmentErrors({ ...form, hireFullName: 'a'.repeat(222), hireJobTitle: 'b'.repeat(101), hireAnnualSalarySupplements: '10000000000' }, 2028)
+  assert.deepEqual(Object.keys(errors).sort(), ['hireAnnualSalarySupplements', 'hireFullName', 'hireJobTitle'])
+})

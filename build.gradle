@@ -11,9 +11,10 @@ sonar {
         property 'sonar.projectKey', 'rgjardi-uoc_abacus'
         property 'sonar.sourceEncoding', 'UTF-8'
         property 'sonar.sources', 'frontend/src'
-        property 'sonar.tests', fileTree(dir: 'frontend/src', include: '**/*.test.js').files
+        property 'sonar.tests', fileTree(dir: 'frontend/src', include: '**/*.test.js').files +
+                fileTree(dir: 'frontend/tests', include: '**/*.test.js').files
         property 'sonar.exclusions', 'frontend/src/**/*.test.js'
-        property 'sonar.javascript.lcov.reportPaths', 'frontend/coverage/lcov.info'
+        property 'sonar.javascript.lcov.reportPaths', 'frontend/coverage/lcov.info,frontend/coverage/components/lcov.info'
     }
 }
 
