@@ -39,7 +39,7 @@ async function initialize() {
 
 function clearFilters() {
   Object.assign(filters, { search: '', departmentId: '', status: '' })
-  load()
+  void load()
 }
 
 onMounted(initialize)
@@ -74,7 +74,7 @@ onMounted(initialize)
         </div>
       </div>
       <div class="form-actions">
-        <button class="button button-primary" :disabled="loading">Buscar</button>
+        <button type="submit" class="button button-primary" :disabled="loading">Buscar</button>
         <button type="button" class="button button-secondary" :disabled="loading" @click="clearFilters">Limpiar</button>
       </div>
     </form>
@@ -82,7 +82,7 @@ onMounted(initialize)
     <div class="panel table-panel" :aria-busy="loading">
       <p v-if="loading" class="table-message" role="status">Cargando empleados…</p>
       <p v-else-if="errorMessage" class="table-message">No se ha podido cargar el listado.</p>
-      <div v-else-if="employees.length" class="table-scroll" tabindex="0" role="region" aria-label="Listado de empleados">
+      <div v-else-if="employees.length" class="table-scroll" role="region" aria-label="Listado de empleados">
         <table class="employees-table">
           <caption class="sr-only">Empleados y principales datos laborales</caption>
           <thead><tr><th scope="col">Empleado</th><th scope="col">Departamento</th><th scope="col">Puesto</th><th scope="col">Salario anual (100 %)</th><th scope="col">Jornada</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>

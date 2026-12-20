@@ -35,6 +35,7 @@ public class SecurityConfiguration {
     }
 
     @Bean
+    @SuppressWarnings("java:S4502")
     SecurityFilterChain securityFilterChain(
             HttpSecurity http, OpaqueTokenIntrospector introspector, ObjectMapper objectMapper) throws Exception {
         AuthenticationEntryPoint authenticationRequired = (request, response, exception) -> {

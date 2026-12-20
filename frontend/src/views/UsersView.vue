@@ -48,7 +48,7 @@ onBeforeUnmount(() => {
     <div class="panel table-panel" :aria-busy="loading">
       <p v-if="loading" class="table-message" role="status">Cargando usuarios…</p>
       <template v-else-if="users.length">
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Listado de usuarios">
+        <div class="table-scroll" role="region" aria-label="Listado de usuarios">
           <table>
             <caption class="sr-only">Cuentas de usuario y permisos de acceso</caption>
             <thead><tr><th scope="col">Nombre</th><th scope="col">Correo electrónico</th><th scope="col">Perfil</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>

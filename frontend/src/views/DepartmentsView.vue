@@ -35,7 +35,7 @@ async function load() {
   finally { loading.value = false }
 }
 
-onMounted(() => { load(); loadEstimates() })
+onMounted(() => { void load(); void loadEstimates() })
 </script>
 
 <template>
@@ -51,7 +51,7 @@ onMounted(() => { load(); loadEstimates() })
     <div v-if="estimatesError" class="notice notice-error" role="alert"><p>No se han podido consultar los costes estimados. {{ estimatesError }}</p><button class="button button-small button-secondary" :disabled="estimatesLoading" @click="loadEstimates">Volver a consultar las estimaciones</button></div>
     <div class="panel table-panel" :aria-busy="loading">
       <p v-if="loading" class="table-message" role="status">Cargando departamentos…</p>
-      <div v-else-if="departments.length" class="table-scroll" tabindex="0" role="region" aria-label="Listado de departamentos">
+      <div v-else-if="departments.length" class="table-scroll" role="region" aria-label="Listado de departamentos">
         <table>
           <caption class="sr-only">Departamentos y personas activas a fecha de hoy</caption>
           <thead><tr><th scope="col">Código</th><th scope="col">Departamento</th><th scope="col">Personas activas hoy</th><th scope="col">Coste anual estimado</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>

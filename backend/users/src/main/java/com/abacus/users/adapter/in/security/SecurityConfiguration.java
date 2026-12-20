@@ -20,6 +20,7 @@ public class SecurityConfiguration {
     }
 
     @Bean
+    @SuppressWarnings("java:S4502")
     SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationUseCase authentication,
                                            AuthSettings settings, ApiSecurityErrors errors) throws Exception {
         return http

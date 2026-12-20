@@ -72,7 +72,7 @@ async function load() {
     if (version !== requestVersion) return
     departments.value = availableDepartments
     if (data) populate(data)
-    if (data) loadEstimate(version)
+    if (data) void loadEstimate(version)
     if (route.query.created === '1') successMessage.value = 'El empleado se ha creado correctamente.'
   } catch (error) {
     if (version === requestVersion) {
@@ -119,7 +119,7 @@ async function save() {
     if (wasEditing) {
       populate(data)
       successMessage.value = 'Los datos del empleado se han guardado.'
-      loadEstimate(version)
+      void loadEstimate(version)
     } else await router.replace({ name: 'employee-detail', params: { id: data.id }, query: { created: '1' } })
   } catch (error) {
     if (version !== requestVersion) return
@@ -183,7 +183,7 @@ onBeforeUnmount(resetState)
             hint="El día de baja se incluye como día activo. La ficha y su historial se conservan." :error="errors.terminationDate" />
         </div>
         <div class="form-actions">
-          <button class="button button-primary" :disabled="saving">{{ saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Guardar empleado' }}</button>
+          <button type="submit" class="button button-primary" :disabled="saving">{{ saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Guardar empleado' }}</button>
         </div>
       </fieldset>
     </form>

@@ -115,7 +115,7 @@ onBeforeUnmount(resetState)
             <p class="field-help">Solo se puede desactivar si no tiene empleados activos a fecha de hoy. Las incorporaciones futuras no bloquean la desactivación.</p>
           </div>
         </div>
-        <button class="button button-primary" :disabled="saving">{{ saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear departamento' }}</button>
+        <button type="submit" class="button button-primary" :disabled="saving">{{ saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear departamento' }}</button>
       </fieldset>
     </form>
     <div class="page-actions"><button type="button" class="button button-secondary" :disabled="saving" @click="returnToList">Volver</button></div>

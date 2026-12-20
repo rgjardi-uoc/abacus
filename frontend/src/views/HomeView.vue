@@ -55,7 +55,7 @@ function barWidth(cost) {
 }
 
 watch(selectedId, loadBudget)
-onMounted(() => { loadStaff(); loadBudgets() })
+onMounted(() => { void loadStaff(); void loadBudgets() })
 </script>
 
 <template>

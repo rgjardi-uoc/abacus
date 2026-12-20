@@ -47,7 +47,7 @@ onBeforeUnmount(() => { listVersion += 1 })
     <div class="panel table-panel" :aria-busy="loading">
       <p v-if="loading" class="table-message" role="status">Cargando presupuestos…</p>
       <p v-else-if="listError" class="table-message">No se ha podido cargar el listado.</p>
-      <div v-else-if="budgets.length" class="table-scroll" tabindex="0" role="region" aria-label="Listado de presupuestos">
+      <div v-else-if="budgets.length" class="table-scroll" role="region" aria-label="Listado de presupuestos">
         <table>
           <caption class="sr-only">Presupuestos anuales conservados</caption>
           <thead><tr><th scope="col">Presupuesto</th><th scope="col">Límite anual</th><th scope="col">Coste calculado</th><th scope="col">Margen</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>

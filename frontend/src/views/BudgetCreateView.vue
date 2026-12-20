@@ -97,7 +97,7 @@ onBeforeUnmount(resetState)
           <FieldInput id="budget-limit" v-model="form.annualCostLimit" label="Límite de coste anual" inputmode="decimal" required hint="Importe en euros, mayor que 0 y con un máximo de dos decimales." :error="errors.annualCostLimit" />
         </div>
         <div class="form-actions">
-          <button class="button button-primary" :disabled="saving">{{ saving ? 'Creando presupuesto…' : 'Confirmar presupuesto' }}</button>
+          <button type="submit" class="button button-primary" :disabled="saving">{{ saving ? 'Creando presupuesto…' : 'Confirmar presupuesto' }}</button>
         </div>
       </fieldset>
     </form>

@@ -68,7 +68,7 @@ async function submit() {
         </div>
         <p v-if="errors.password" id="password-error" class="field-error">{{ errors.password }}</p>
       </div>
-      <button class="button button-primary button-full" :disabled="submitting">{{ submitting ? 'Accediendo…' : 'Entrar' }}</button>
+      <button type="submit" class="button button-primary button-full" :disabled="submitting">{{ submitting ? 'Accediendo…' : 'Entrar' }}</button>
     </form>
     <div class="auth-switch"><button type="button" class="button button-secondary" :disabled="submitting" @click="openRegistration">Crear cuenta</button></div>
   </AuthLayout>

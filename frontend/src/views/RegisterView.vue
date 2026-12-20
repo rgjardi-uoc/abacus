@@ -91,7 +91,7 @@ onBeforeUnmount(() => { active = false; clearForm() })
           required :aria-invalid="!!errors.confirmation" :aria-describedby="errors.confirmation ? 'confirmation-error' : undefined" />
         <p v-if="errors.confirmation" id="confirmation-error" class="field-error">{{ errors.confirmation }}</p>
       </div>
-      <button class="button button-primary button-full" :disabled="submitting">{{ submitting ? 'Creando cuenta…' : 'Crear cuenta' }}</button>
+      <button type="submit" class="button button-primary button-full" :disabled="submitting">{{ submitting ? 'Creando cuenta…' : 'Crear cuenta' }}</button>
     </form>
     <div class="page-actions">
       <button type="button" class="button button-secondary" :disabled="submitting" @click="goBack">Volver</button>

@@ -70,7 +70,7 @@ onBeforeUnmount(() => { requestVersion += 1 })
         <legend class="sr-only">Cotización empresarial</legend>
         <FieldInput id="employer-contribution" v-model="form.employerContributionPercentage" label="Cotización empresarial estimada (%)" inputmode="decimal" required hint="Entre el 0 % y el 100 %, con un máximo de dos decimales." :error="errors.employerContributionPercentage" />
         <p class="muted">Última actualización: {{ formatCreatedAt(settings.updatedAt) }}.</p>
-        <button class="button button-primary" :disabled="saving">{{ saving ? 'Guardando…' : 'Guardar cotización' }}</button>
+        <button type="submit" class="button button-primary" :disabled="saving">{{ saving ? 'Guardando…' : 'Guardar cotización' }}</button>
       </fieldset>
     </form>
     <button v-if="!settings && !loading" class="button button-secondary" @click="load">Volver a cargar</button>
