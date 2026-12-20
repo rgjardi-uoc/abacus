@@ -1,0 +1,11 @@
+package com.abacus.workforce.domain;
+
+public enum WorkforceError {
+    VALIDATION_ERROR,
+    EMPLOYEE_NOT_FOUND,
+    DEPARTMENT_NOT_FOUND,
+    DEPARTMENT_CODE_EXISTS,
+    DEPARTMENT_NAME_EXISTS,
+    DEPARTMENT_INACTIVE,
+    DEPARTMENT_HAS_ACTIVE_EMPLOYEES
+}

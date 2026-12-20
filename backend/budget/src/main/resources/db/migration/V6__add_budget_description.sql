@@ -1,0 +1,1 @@
+ALTER TABLE budgets ADD COLUMN description VARCHAR(150);

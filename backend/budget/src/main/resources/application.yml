@@ -3,6 +3,10 @@ spring:
     name: abacus-budget
   main:
     banner-mode: "off"
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+      fail-on-unknown-properties: true
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/budget}
     username: ${DB_USERNAME:abacus_budget}
@@ -39,3 +43,7 @@ logging:
   level:
     root: WARN
     com.abacus.budget: INFO
+
+abacus:
+  workforce:
+    base-url: ${WORKFORCE_BASE_URL:http://localhost:8082}
