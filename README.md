@@ -20,8 +20,6 @@ Abrir [localhost:8080](http://localhost:8080) e iniciar sesión con una de las c
 | `rrhh` | `rrhhrrhhrrhh` | Gestionar la plantilla, los presupuestos y los escenarios. |
 | `admin` | `adminadminadmin` | Además de los permisos de RRHH, gestionar usuarios y configurar la cotización. |
 
-También se admite el correo como identificador (`rrhh@abacus.test` o `admin@abacus.test`). Para probar la reactivación de cuentas, entrar en **Administración** y activar `rrhh.inactivo`. Su contraseña es la misma que la de `rrhh`.
-
 > **IMPORTANTE: Al detener PostgreSQL se pierden los cambios.** 
 
 Para cerrar la demo, ejecutar `docker compose down`. Para volver a iniciarla con los datos de ejemplo, ejecutar `docker compose up --wait`.
