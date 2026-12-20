@@ -3,6 +3,7 @@ package com.abacus.scenario;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -338,6 +339,165 @@ class ScenarioIntegrationTest {
         call(get(SCENARIOS + "/missing/endpoint"), "RRHH", null).andExpect(status().isNotFound());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"RRHH", "ADMIN"})
+    void comparesBudgetsFromTheSameYearWithTheirOwnFrozenConditionsWithoutWriting(String role) throws Exception {
+        when(budgets.getSnapshot(eq(2L), anyString())).thenReturn(alternativeSnapshot(2027));
+        long first = create(role);
+        long second = create(role, 2L);
+        call(post(path(first, "/adjustments")), role, salary("2027-01-01", "3")).andExpect(status().isCreated());
+        call(post(path(second, "/adjustments")), role, salary("2027-01-01", "10")).andExpect(status().isCreated());
+        List<Map<String, Object>> savedScenarios = jdbc.queryForList("SELECT * FROM scenarios ORDER BY id");
+        List<Map<String, Object>> savedAdjustments = jdbc.queryForList("SELECT * FROM scenario_adjustments ORDER BY id");
+
+        call(post(SCENARIOS + "/compare"), role, Map.of("budgetId", 1L, "scenarioIds", List.of(second, first)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reference.id").value(1))
+                .andExpect(jsonPath("$.reference.budgetYear").value(2027))
+                .andExpect(jsonPath("$.reference.totalAnnualCost").value(41600.00))
+                .andExpect(jsonPath("$.reference.margin").value(73400.00))
+                .andExpect(jsonPath("$.alternatives.length()").value(2))
+                .andExpect(jsonPath("$.alternatives[0].id").value(second))
+                .andExpect(jsonPath("$.alternatives[0].budgetId").value(2))
+                .andExpect(jsonPath("$.alternatives[0].budget.description").value("Alternativa congelada"))
+                .andExpect(jsonPath("$.alternatives[0].budget.appliedEmployerContributionPercentage").value(40.00))
+                .andExpect(jsonPath("$.alternatives[0].budget.annualCostLimit").value(30000.00))
+                .andExpect(jsonPath("$.alternatives[0].totalAnnualCost").value(31500.00))
+                .andExpect(jsonPath("$.alternatives[0].difference").value(-10100.00))
+                .andExpect(jsonPath("$.alternatives[0].margin").value(-1500.00))
+                .andExpect(jsonPath("$.alternatives[0].error").doesNotExist())
+                .andExpect(jsonPath("$.alternatives[1].id").value(first))
+                .andExpect(jsonPath("$.alternatives[1].budget.appliedEmployerContributionPercentage").value(30.00))
+                .andExpect(jsonPath("$.alternatives[1].totalAnnualCost").value(42770.00))
+                .andExpect(jsonPath("$.alternatives[1].difference").value(1170.00))
+                .andExpect(jsonPath("$.alternatives[1].margin").value(72230.00));
+
+        assertThat(jdbc.queryForList("SELECT * FROM scenarios ORDER BY id")).isEqualTo(savedScenarios);
+        assertThat(jdbc.queryForList("SELECT * FROM scenario_adjustments ORDER BY id")).isEqualTo(savedAdjustments);
+        verifyNoInteractions(workforce);
+    }
+
+    @Test
+    void showsOnlyTheReferenceWhenTheScenarioSelectionIsMissingNullOrEmpty() throws Exception {
+        Map<String, Object> nullSelection = new LinkedHashMap<>(Map.of("budgetId", 1L));
+        nullSelection.put("scenarioIds", null);
+        List<Map<String, Object>> selections = List.of(Map.of("budgetId", 1L), nullSelection,
+                Map.of("budgetId", 1L, "scenarioIds", List.of()));
+        for (Map<String, Object> input : selections) {
+            call(post(SCENARIOS + "/compare"), "RRHH", input).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.reference.id").value(1))
+                    .andExpect(jsonPath("$.reference.totalAnnualCost").value(41600.00))
+                    .andExpect(jsonPath("$.alternatives.length()").value(0));
+        }
+        assertThat(count("scenarios")).isZero();
+        verifyNoInteractions(workforce);
+    }
+
+    @Test
+    void rejectsComparingAnAlternativeFromAnotherYear() throws Exception {
+        when(budgets.getSnapshot(eq(2L), anyString())).thenReturn(alternativeSnapshot(2028));
+        long id = create("RRHH", 2L);
+
+        call(post(SCENARIOS + "/compare"), "RRHH", Map.of("budgetId", 1L, "scenarioIds", List.of(id)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.fieldErrors.scenarioIds").exists());
+
+        assertThat(count("scenarios")).isEqualTo(1);
+        assertThat(count("scenario_adjustments")).isZero();
+        verifyNoInteractions(workforce);
+    }
+
+    @Test
+    void distinguishesInvalidAndMissingAlternativesWithoutHidingValidResults() throws Exception {
+        long invalid = create("RRHH");
+        long valid = create("RRHH");
+        call(post(path(invalid, "/adjustments")), "RRHH", workload("2027-07-01", "50"))
+                .andExpect(status().isCreated());
+        jdbc.update("UPDATE scenario_adjustments SET source_employee_id = ? WHERE scenario_id = ?", 99999L, invalid);
+
+        JsonNode response = read(call(post(SCENARIOS + "/compare"), "RRHH",
+                Map.of("budgetId", 1L, "scenarioIds", List.of(invalid, 99999L, valid)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.alternatives.length()").value(3))
+                .andExpect(jsonPath("$.alternatives[0].error.code").value("EMPLOYEE_NOT_IN_BUDGET"))
+                .andExpect(jsonPath("$.alternatives[1].error.code").value("SCENARIO_NOT_FOUND"))
+                .andExpect(jsonPath("$.alternatives[2].id").value(valid))
+                .andExpect(jsonPath("$.alternatives[2].totalAnnualCost").value(41600.00))
+                .andExpect(jsonPath("$.alternatives[2].difference").value(0.00))
+                .andExpect(jsonPath("$.alternatives[2].error").doesNotExist()));
+
+        assertThat(response.path("alternatives").get(0).path("totalAnnualCost").isNull()).isTrue();
+        assertThat(count("scenarios")).isEqualTo(2);
+        assertThat(count("scenario_adjustments")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT source_employee_id FROM scenario_adjustments WHERE scenario_id = ?",
+                Long.class, invalid)).isEqualTo(99999L);
+        verifyNoInteractions(workforce);
+    }
+
+    @Test
+    void anUnavailableAlternativeBudgetDoesNotHideResultsFromAnAvailableBudget() throws Exception {
+        when(budgets.getSnapshot(eq(2L), anyString())).thenReturn(alternativeSnapshot(2027));
+        long unavailable = create("RRHH", 2L);
+        long available = create("RRHH");
+        when(budgets.getSnapshot(eq(2L), anyString()))
+                .thenThrow(new ScenarioException(ScenarioError.BUDGET_UNAVAILABLE, "The budget service is unavailable."));
+
+        call(post(SCENARIOS + "/compare"), "RRHH",
+                Map.of("budgetId", 1L, "scenarioIds", List.of(unavailable, available)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.alternatives[0].id").value(unavailable))
+                .andExpect(jsonPath("$.alternatives[0].error.code").value("BUDGET_UNAVAILABLE"))
+                .andExpect(jsonPath("$.alternatives[1].id").value(available))
+                .andExpect(jsonPath("$.alternatives[1].totalAnnualCost").value(41600.00));
+        verifyNoInteractions(workforce);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"UNAUTHORIZED", "FORBIDDEN"})
+    void anUpstreamAuthorizationFailureRejectsTheWholeComparison(String code) throws Exception {
+        when(budgets.getSnapshot(eq(2L), anyString())).thenReturn(alternativeSnapshot(2027));
+        long id = create("RRHH", 2L);
+        when(budgets.getSnapshot(eq(2L), anyString()))
+                .thenThrow(new ScenarioException(ScenarioError.valueOf(code), "Access is denied."));
+
+        ResultActions response = call(post(SCENARIOS + "/compare"), "RRHH",
+                Map.of("budgetId", 1L, "scenarioIds", List.of(id)))
+                .andExpect(status().is(code.equals("UNAUTHORIZED") ? 401 : 403))
+                .andExpect(jsonPath("$.code").value(code));
+        if (code.equals("UNAUTHORIZED")) response.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, "Bearer"));
+        verifyNoInteractions(workforce);
+    }
+
+    @Test
+    void anonymousAndRevokedSessionsCannotCompareBudgets() throws Exception {
+        byte[] body = json.writeValueAsBytes(Map.of("budgetId", 1L, "scenarioIds", List.of()));
+        mvc.perform(post(SCENARIOS + "/compare").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post(SCENARIOS + "/compare").header(HttpHeaders.AUTHORIZATION, "Bearer invalid-token")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(budgets, workforce);
+    }
+
+    @Test
+    void rejectsInvalidComparisonIdentifiersAndMalformedRequests() throws Exception {
+        List<Map<String, Object>> invalidInputs = List.of(
+                Map.of("budgetId", 0, "scenarioIds", List.of()),
+                Map.of("budgetId", 1, "scenarioIds", List.of(-1)),
+                Map.of("budgetId", 1, "scenarioIds", List.of(new BigDecimal("1.5"))),
+                Map.of("budgetId", 1, "scenarioIds", List.of(), "createdByUserId", 999));
+        for (Map<String, Object> input : invalidInputs) {
+            call(post(SCENARIOS + "/compare"), "RRHH", input).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        }
+        mvc.perform(post(SCENARIOS + "/compare").header(HttpHeaders.AUTHORIZATION, "Bearer rrhh-token")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"budgetId\":1"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        assertThat(count("scenarios")).isZero();
+        assertThat(count("scenario_adjustments")).isZero();
+    }
+
     private ResultActions call(MockHttpServletRequestBuilder request, String role, Object body) throws Exception {
         request.header(HttpHeaders.AUTHORIZATION, "Bearer " + role.toLowerCase(java.util.Locale.ROOT) + "-token");
         if (body != null) request.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(body));
@@ -350,6 +510,12 @@ class ScenarioIntegrationTest {
 
     private long create(String role) throws Exception {
         return read(call(post(SCENARIOS), role, createBody()).andExpect(status().isCreated())).path("id").asLong();
+    }
+
+    private long create(String role, Long budgetId) throws Exception {
+        Map<String, Object> input = createBody();
+        input.put("budgetId", budgetId);
+        return read(call(post(SCENARIOS), role, input).andExpect(status().isCreated())).path("id").asLong();
     }
 
     private int count(String table) { return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class); }
@@ -373,6 +539,13 @@ class ScenarioIntegrationTest {
                 List.of(new SnapshotEmployee(1L, "Marta García", 10L, "Tecnología", new BigDecimal("30000.00"),
                         new BigDecimal("2000.00"), new BigDecimal("100.00"), LocalDate.parse("2020-01-01"),
                         terminationDate == null ? null : LocalDate.parse(terminationDate))), null);
+    }
+
+    private static BudgetSnapshot alternativeSnapshot(int budgetYear) {
+        return new BudgetSnapshot(2L, budgetYear, new BigDecimal("30000.00"), new BigDecimal("40.00"),
+                new BigDecimal("28700.00"), List.of(new SnapshotEmployee(2L, "Ana Ruiz", 20L, "Operaciones",
+                        new BigDecimal("40000.00"), new BigDecimal("1000.00"), new BigDecimal("50.00"),
+                        LocalDate.of(2020, 1, 1), null)), "Alternativa congelada");
     }
     private static OAuth2AuthenticatedPrincipal principal(String role) {
         return new DefaultOAuth2AuthenticatedPrincipal("42", Map.of("sub", "42", "userId", 42L, "role", role),

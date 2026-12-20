@@ -25,7 +25,7 @@ test('budget creation validates the supported year and sends no identity or cont
   assert.deepEqual(budgetErrors({ ...form, description: 'a'.repeat(150) }), {})
   assert.ok(budgetErrors({ ...form, description: 'a'.repeat(151) }).description)
   assert.equal(budgetLabel({ budgetYear: 2028, id: 101, description: null }), 'Presupuesto 2028')
-  assert.equal(budgetLabel({ budgetYear: 2028, id: 102, description: budgetPayload(form).description }), '2028 · Revisión de cotización')
+  assert.equal(budgetLabel({ budgetYear: 2028, id: 102, description: budgetPayload(form).description }), '2028 - Revisión de cotización')
   assert.notEqual(budgetLabel({ budgetYear: 2028, id: 101, description: 'Inicial' }), budgetLabel({ budgetYear: 2028, id: 102, description: 'Revisión' }))
 })
 
@@ -49,7 +49,7 @@ test('budgets without a description use their year without exposing their identi
   for (const description of [undefined, null, '', ' \t ']) {
     assert.equal(budgetLabel({ id: 922, budgetYear: 2028, description }), 'Presupuesto 2028')
   }
-  assert.equal(budgetLabel({ id: 923, budgetYear: 2028, description: '  Presupuesto inicial  ' }), '2028 · Presupuesto inicial')
+  assert.equal(budgetLabel({ id: 923, budgetYear: 2028, description: '  Presupuesto inicial  ' }), '2028 - Presupuesto inicial')
 })
 
 test('budget creation timestamps use Madrid time in winter and summer', () => {

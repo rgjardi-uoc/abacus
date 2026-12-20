@@ -28,7 +28,7 @@ test('lists scenarios with their budget label and opens the selected scenario', 
   await flushPromises()
   const rows = wrapper.findAll('tbody tr')
   expect(rows).toHaveLength(2)
-  expect(rows[0].text()).toContain('2028 · Presupuesto inicial')
+  expect(rows[0].text()).toContain('2028 - Presupuesto inicial')
   expect(rows[1].text()).toContain('Presupuesto no disponible')
 
   await rows[1].get('button').trigger('click')

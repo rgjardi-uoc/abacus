@@ -68,15 +68,17 @@ describe('detalle del escenario', () => {
     route.query.created = '1'
     authorizedRequest.mockResolvedValueOnce(scenario([
       salaryIncrease, workloadChange,
-      { id: 3, adjustmentType: 'HIRE', effectiveDate: '2028-09-01', hireFullName: 'Luis Pérez', hireJobTitle: 'Analista',
-        hireDepartmentName: 'Tecnología', hireAnnualGrossSalary: '32000', hireAnnualSalarySupplements: '2000', hireWorkloadPercentage: '100' },
+      {
+        id: 3, adjustmentType: 'HIRE', effectiveDate: '2028-09-01', hireFullName: 'Luis Pérez', hireJobTitle: 'Analista',
+        hireDepartmentName: 'Tecnología', hireAnnualGrossSalary: '32000', hireAnnualSalarySupplements: '2000', hireWorkloadPercentage: '100'
+      },
       { id: 4, adjustmentType: 'TERMINATION', effectiveDate: '2028-12-31', sourceEmployeeId: 99 },
     ]))
     render()
     await flushPromises()
 
     expect(authorizedRequest).toHaveBeenCalledWith('/api/scenarios/101')
-    expect(wrapper.get('.page-description').text()).toContain('2028 · Presupuesto inicial')
+    expect(wrapper.get('.page-description').text()).toContain('2028 - Presupuesto inicial')
     expect(wrapper.get('#scenario-name').element.value).toBe('Plan 2028')
     expect(wrapper.text()).toContain('El escenario se ha creado correctamente.')
     const table = wrapper.get('[aria-label="Ajustes del escenario"]')

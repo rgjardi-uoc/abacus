@@ -38,6 +38,7 @@ async function logout() {
         <RouterLink to="/departamentos" :class="{ 'is-active': route.path.startsWith('/departamentos') }">Departamentos</RouterLink>
         <RouterLink to="/presupuestos" :class="{ 'is-active': route.path.startsWith('/presupuestos') }">Presupuestos</RouterLink>
         <RouterLink to="/escenarios" :class="{ 'is-active': route.path.startsWith('/escenarios') }">Escenarios</RouterLink>
+        <RouterLink to="/comparador" active-class="is-active">Comparador</RouterLink>
         <RouterLink v-if="auth.state.user.role === 'ADMIN'" to="/administracion/usuarios"
           :class="{ 'is-active': route.path.startsWith('/administracion/usuarios') }">Administración</RouterLink>
         <RouterLink v-if="auth.state.user.role === 'ADMIN'" to="/administracion/costes" active-class="is-active">Configuración de costes</RouterLink>
