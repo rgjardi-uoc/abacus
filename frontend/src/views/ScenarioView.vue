@@ -224,10 +224,10 @@ onBeforeUnmount(resetState)
               <td>
                 <template v-if="item.adjustmentType === 'SALARY_INCREASE'">{{ formatPercentage(item.salaryIncreasePercentage) }} sobre el salario base de la plantilla del presupuesto.</template>
                 <template v-else-if="item.adjustmentType === 'HIRE'">
-                  <strong>{{ item.hireFullName }}</strong><br />{{ item.hireJobTitle }} · {{ item.hireDepartmentName }}<br />
-                  Salario: {{ formatMoney(item.hireAnnualGrossSalary) }} · Complementos: {{ formatMoney(item.hireAnnualSalarySupplements) }}<br />Jornada: {{ formatPercentage(item.hireWorkloadPercentage) }}
+                  <strong>{{ item.hireFullName }}</strong><br />{{ item.hireJobTitle }} - {{ item.hireDepartmentName }}<br />
+                  Salario: {{ formatMoney(item.hireAnnualGrossSalary) }} - Complementos: {{ formatMoney(item.hireAnnualSalarySupplements) }}<br />Jornada: {{ formatPercentage(item.hireWorkloadPercentage) }}
                 </template>
-                <template v-else>{{ employeeNames.get(String(item.sourceEmployeeId)) ?? 'Empleado del presupuesto' }}<span v-if="item.adjustmentType === 'WORKLOAD_CHANGE'"> · {{ formatPercentage(item.newWorkloadPercentage) }}</span></template>
+                <template v-else>{{ employeeNames.get(String(item.sourceEmployeeId)) ?? 'Empleado del presupuesto' }}<span v-if="item.adjustmentType === 'WORKLOAD_CHANGE'"> - {{ formatPercentage(item.newWorkloadPercentage) }}</span></template>
               </td>
               <td><button type="button" class="button button-small button-secondary" :disabled="busy" :aria-label="`Eliminar ${adjustmentLabels[item.adjustmentType]} del ${formatEffectiveDate(item.effectiveDate)}`" @click="removeAdjustment(item.id)">{{ removingId === item.id ? 'Eliminando…' : 'Eliminar' }}</button></td>
             </tr></tbody>
@@ -259,7 +259,7 @@ onBeforeUnmount(resetState)
               <div class="field">
                 <label for="adjustment-employee">Empleado del presupuesto</label>
                 <select id="adjustment-employee" v-model="adjustment.sourceEmployeeId" required :aria-invalid="!!errors.sourceEmployeeId" :aria-describedby="errors.sourceEmployeeId ? 'adjustment-employee-error' : undefined">
-                  <option value="">Selecciona un empleado</option><option v-for="employee in employees" :key="employee.sourceEmployeeId" :value="String(employee.sourceEmployeeId)">{{ employee.employeeFullName }} · {{ employee.departmentName }}</option>
+                  <option value="">Selecciona un empleado</option><option v-for="employee in employees" :key="employee.sourceEmployeeId" :value="String(employee.sourceEmployeeId)">{{ employee.employeeFullName }} - {{ employee.departmentName }}</option>
                 </select>
                 <p v-if="errors.sourceEmployeeId" id="adjustment-employee-error" class="field-error">{{ errors.sourceEmployeeId }}</p>
               </div>

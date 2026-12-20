@@ -52,6 +52,7 @@ const invalidFields = {
   annualCostLimit: 'Introduce un límite mayor que 0 y de hasta 999.999.999.999,99 €, con un máximo de dos decimales.',
   employerContributionPercentage: 'Introduce una cotización entre el 0 % y el 100 %, con un máximo de dos decimales.',
   budgetId: 'Selecciona un presupuesto base válido.',
+  scenarioIds: 'Selecciona escenarios del mismo ejercicio que el presupuesto de referencia.',
   adjustmentType: 'Selecciona un tipo de ajuste válido.',
   effectiveDate: 'Introduce una fecha válida dentro del ejercicio del presupuesto.',
   sourceEmployeeId: 'Selecciona un empleado del presupuesto base.',

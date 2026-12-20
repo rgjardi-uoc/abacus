@@ -81,7 +81,7 @@ onMounted(() => { loadStaff(); loadBudgets() })
       <div class="panel metric"><dt>Margen disponible</dt><dd :class="{ 'negative-amount': budget && Number(budget.margin) < 0 }">{{ budget ? formatMoney(budget.margin) : '—' }}</dd></div>
     </dl>
     <section v-if="budget" class="panel distribution-panel" aria-labelledby="distribution-title">
-      <div class="page-heading"><h2 id="distribution-title">Coste anual por departamento · {{ budgetLabel(budget) }}</h2></div>
+      <div class="page-heading"><h2 id="distribution-title">Coste anual por departamento - {{ budgetLabel(budget) }}</h2></div>
       <p class="muted">Importes conservados en el presupuesto. La plantilla activa hoy se consulta de forma independiente.</p>
       <dl class="cost-bars">
         <div v-for="department in budget.departments" :key="department.departmentId" class="cost-bar">

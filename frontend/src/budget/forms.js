@@ -4,7 +4,7 @@ export const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'
 
 export function budgetLabel(budget) {
   const description = budget.description?.trim()
-  return description ? `${budget.budgetYear} · ${description}` : `Presupuesto ${budget.budgetYear}`
+  return description ? `${budget.budgetYear} - ${description}` : `Presupuesto ${budget.budgetYear}`
 }
 
 export function budgetErrors(form) {

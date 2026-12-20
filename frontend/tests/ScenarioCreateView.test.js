@@ -28,7 +28,7 @@ test('creates a scenario using the selected budget when two budgets share a year
   wrapper = mount(ScenarioCreateView)
   await flushPromises()
   expect(wrapper.findAll('#scenario-budget option').map(option => option.text())).toEqual([
-    'Selecciona un presupuesto', '2028 · Presupuesto inicial', '2028 · Alternativa',
+    'Selecciona un presupuesto', '2028 - Presupuesto inicial', '2028 - Alternativa',
   ])
   await wrapper.get('#scenario-name').setValue('  Refuerzo  ')
   await wrapper.get('#scenario-budget').setValue('102')
